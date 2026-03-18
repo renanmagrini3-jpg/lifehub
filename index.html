@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeHub</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #F7F8FA;
+  --bg-card: #FFFFFF;
+  --bg-section: #F0F2F5;
+  --text: #1A1A2E;
+  --text-secondary: #5A6178;
+  --text-muted: #8E95A9;
+  --border: #E2E5EB;
+  --accent: #0D9488;
+  --accent-light: #CCFBF1;
+  --accent-dark: #0F766E;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-hover: 0 8px 30px rgba(0,0,0,0.10);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* module colors */
+  --saude: #0D9488;
+  --rotina: #6366F1;
+  --alimentar: #F59E0B;
+  --limpeza: #3B82F6;
+  --dicas: #8B5CF6;
+  --financas: #10B981;
+}
+[data-theme="dark"] {
+  --bg: #0F172A;
+  --bg-card: #1E293B;
+  --bg-section: #162032;
+  --text: #E2E8F0;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border: #334155;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  --shadow-hover: 0 8px 30px rgba(0,0,0,0.4);
+  --accent-light: #134E4A;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+}
+button { cursor: pointer; font-family: var(--font); }
+a { text-decoration: none; color: inherit; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+/* ===== HEADER ===== */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background var(--transition), border var(--transition);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 16px;
+}
+.header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.header-title span { color: var(--accent); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.btn-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-card);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.btn-icon:hover { background: var(--bg-section); border-color: var(--accent); color: var(--accent); }
+.back-btn {
+  display: none;
+  width: 40px; height: 40px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-card);
+  align-items: center; justify-content: center;
+  font-size: 20px; color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+.back-btn.visible { display: flex; }
+
+/* ===== MAIN CONTENT ===== */
+.main { padding: 88px 24px 40px; max-width: 1200px; margin: 0 auto; }
+
+/* ===== HUB VIEW ===== */
+.hub-greeting { margin-bottom: 32px; }
+.hub-greeting h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.hub-greeting p { color: var(--text-secondary); font-size: 15px; }
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.hub-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.hub-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: height var(--transition);
+}
+.hub-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.hub-card:hover::before { height: 6px; }
+.hub-card[data-module="saude"]::before { background: var(--saude); }
+.hub-card[data-module="rotina"]::before { background: var(--rotina); }
+.hub-card[data-module="alimentar"]::before { background: var(--alimentar); }
+.hub-card[data-module="limpeza"]::before { background: var(--limpeza); }
+.hub-card[data-module="dicas"]::before { background: var(--dicas); }
+.hub-card[data-module="financas"]::before { background: var(--financas); }
+.hub-card-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 16px;
+}
+.hub-card[data-module="saude"] .hub-card-icon { background: #CCFBF1; }
+.hub-card[data-module="rotina"] .hub-card-icon { background: #E0E7FF; }
+.hub-card[data-module="alimentar"] .hub-card-icon { background: #FEF3C7; }
+.hub-card[data-module="limpeza"] .hub-card-icon { background: #DBEAFE; }
+.hub-card[data-module="dicas"] .hub-card-icon { background: #EDE9FE; }
+.hub-card[data-module="financas"] .hub-card-icon { background: #D1FAE5; }
+[data-theme="dark"] .hub-card-icon { opacity: 0.9; }
+.hub-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.hub-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.hub-card .badge {
+  display: inline-block; margin-top: 12px; padding: 4px 12px;
+  background: var(--bg-section); border-radius: 20px;
+  font-size: 12px; color: var(--text-muted); font-weight: 500;
+}
+.hub-card .badge.active { background: var(--accent-light); color: var(--accent-dark); }
+
+/* ===== MODULE VIEWS ===== */
+.module-view { display: none; }
+.module-view.active { display: block; }
+.module-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.module-header-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.module-header h2 { font-size: 24px; font-weight: 700; }
+.module-header p { color: var(--text-secondary); font-size: 14px; }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 24px;
+  background: var(--bg-section); border-radius: var(--radius-sm);
+  padding: 4px; overflow-x: auto;
+}
+.tab {
+  padding: 10px 20px; border-radius: 8px; border: none;
+  background: transparent; color: var(--text-secondary);
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+  transition: all var(--transition);
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg-card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ===== CARDS / SECTIONS ===== */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  margin-bottom: 16px; transition: all var(--transition);
+}
+.card-title {
+  font-size: 16px; font-weight: 600; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title .icon { font-size: 20px; }
+
+/* ===== DAY SELECTOR (ROTINA) ===== */
+.day-selector {
+  display: flex; gap: 8px; margin-bottom: 24px;
+  overflow-x: auto; padding-bottom: 4px;
+}
+.day-btn {
+  flex-shrink: 0; padding: 12px 20px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: var(--bg-card);
+  font-size: 14px; font-weight: 600; color: var(--text-secondary);
+  transition: all var(--transition); min-width: 100px; text-align: center;
+}
+.day-btn:hover { border-color: var(--rotina); color: var(--rotina); }
+.day-btn.active {
+  background: var(--rotina); border-color: var(--rotina);
+  color: white;
+}
+.day-btn .day-label { font-size: 12px; font-weight: 400; display: block; margin-top: 2px; color: inherit; opacity: 0.8; }
+
+/* ===== ROUTINE TIMELINE ===== */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px;
+  width: 2px; background: var(--border); border-radius: 1px;
+}
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-dot {
+  position: absolute; left: -24px; top: 6px;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--rotina); background: var(--bg-card);
+}
+.timeline-item.meal .timeline-dot { background: var(--rotina); }
+.timeline-time {
+  font-size: 13px; font-weight: 600; color: var(--rotina);
+  margin-bottom: 4px;
+}
+.timeline-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.timeline-details { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+.timeline-details li { list-style: none; padding: 2px 0; }
+.timeline-details li::before { content: '•'; color: var(--rotina); margin-right: 8px; font-weight: 700; }
+
+/* ===== EXERCISE TABLE ===== */
+.exercise-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.exercise-table th {
+  text-align: left; padding: 10px 12px; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-muted); border-bottom: 2px solid var(--border);
+}
+.exercise-table td {
+  padding: 10px 12px; font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.exercise-table tr:last-child td { border-bottom: none; }
+.muscle-group {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  background: var(--accent-light); color: var(--accent-dark);
+}
+
+/* ===== HEALTH PROFILE ===== */
+.profile-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.profile-item {
+  background: var(--bg-section); border-radius: var(--radius-sm);
+  padding: 16px; text-align: center;
+}
+.profile-item .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.profile-item .value { font-size: 20px; font-weight: 700; }
+.profile-item .value.editable {
+  cursor: pointer; border-bottom: 2px dashed var(--border);
+  padding-bottom: 2px; transition: border-color var(--transition);
+}
+.profile-item .value.editable:hover { border-color: var(--accent); }
+
+/* ===== DOCTOR / EXAM CARDS ===== */
+.doctor-card, .exam-card {
+  background: var(--bg-section); border-radius: var(--radius-sm);
+  padding: 16px; margin-bottom: 12px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.doctor-card .doc-icon, .exam-card .exam-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--accent-light); color: var(--accent-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.doctor-card .doc-info h4, .exam-card .exam-info h4 { font-size: 15px; font-weight: 600; }
+.doctor-card .doc-info p, .exam-card .exam-info p { font-size: 13px; color: var(--text-secondary); }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input, .form-textarea, .form-select {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-section);
+  color: var(--text); font-size: 14px; font-family: var(--font);
+  transition: border-color var(--transition);
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+.form-textarea { min-height: 80px; resize: vertical; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 24px; border-radius: 8px; border: none;
+  font-size: 14px; font-weight: 600;
+  transition: all var(--transition); display: inline-flex;
+  align-items: center; gap: 8px;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary { background: var(--bg-section); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-danger { background: #FEE2E2; color: #DC2626; }
+.btn-danger:hover { background: #FECACA; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius);
+  width: 100%; max-width: 520px; max-height: 85vh;
+  overflow-y: auto; padding: 28px;
+}
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 300;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 24px;
+  box-shadow: var(--shadow-hover);
+  font-size: 14px; font-weight: 500;
+  transform: translateY(100px); opacity: 0;
+  transition: all 0.4s ease;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 4px solid var(--accent); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; margin-bottom: 16px; }
+
+/* ===== DATA ACTIONS BAR ===== */
+.data-bar {
+  display: flex; gap: 8px; justify-content: flex-end;
+  padding: 12px 0; border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+/* ===== ALIMENTAR MODULE ===== */
+.recipe-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.recipe-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  transition: all var(--transition);
+}
+.recipe-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.recipe-card-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A22);
+}
+[data-theme="dark"] .recipe-card-header { background: linear-gradient(135deg, #78350F33, #92400E22); }
+.recipe-card-header h4 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.recipe-card-header p { font-size: 13px; color: var(--text-secondary); }
+.recipe-card-body { padding: 16px 24px; }
+.recipe-card-body .recipe-meta {
+  display: flex; gap: 16px; font-size: 13px; color: var(--text-muted);
+}
+.recipe-card-body .recipe-meta span { display: flex; align-items: center; gap: 4px; }
+
+.recipe-detail { display: none; }
+.recipe-detail.active { display: block; }
+.recipe-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--text-secondary); background: none; border: none;
+  margin-bottom: 20px; padding: 8px 0; font-weight: 500;
+}
+.recipe-back:hover { color: var(--alimentar); }
+
+.recipe-section { margin-bottom: 24px; }
+.recipe-section h4 {
+  font-size: 15px; font-weight: 700; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--alimentar);
+  color: var(--alimentar); display: flex; align-items: center; gap: 8px;
+}
+.ingredient-list { list-style: none; }
+.ingredient-list li {
+  padding: 8px 12px; font-size: 14px; border-radius: 8px;
+  margin-bottom: 4px; display: flex; align-items: center; gap: 10px;
+  background: var(--bg-section);
+}
+.ingredient-list li .qty { font-weight: 700; color: var(--alimentar); min-width: 90px; }
+
+.recipe-step {
+  display: flex; gap: 14px; margin-bottom: 16px;
+  padding: 14px 16px; background: var(--bg-section);
+  border-radius: var(--radius-sm); border-left: 3px solid var(--alimentar);
+}
+.recipe-step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--alimentar); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.recipe-step-content { font-size: 14px; line-height: 1.7; }
+.recipe-step-content strong { color: var(--text); }
+.recipe-tip {
+  padding: 12px 16px; background: #FEF3C7; border-radius: 8px;
+  font-size: 13px; margin-top: 8px; border-left: 3px solid var(--alimentar);
+}
+[data-theme="dark"] .recipe-tip { background: #78350F33; }
+
+/* Storage/Conservation items */
+.storage-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.storage-item {
+  background: var(--bg-section); border-radius: var(--radius-sm);
+  padding: 16px; border-left: 3px solid var(--alimentar);
+}
+.storage-item h5 { font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.storage-item p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Where to buy */
+.buy-category {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+}
+.buy-category-header {
+  padding: 16px 20px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 600; font-size: 15px;
+  transition: background var(--transition);
+}
+.buy-category-header:hover { background: var(--bg-section); }
+.buy-category-header .arrow { transition: transform var(--transition); }
+.buy-category.open .buy-category-header .arrow { transform: rotate(180deg); }
+.buy-category-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease;
+  padding: 0 20px;
+}
+.buy-category.open .buy-category-body {
+  max-height: 800px; padding: 0 20px 20px;
+}
+.buy-place {
+  display: flex; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border); align-items: flex-start;
+}
+.buy-place:last-child { border-bottom: none; }
+.buy-place-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent-light); display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.buy-place-info h5 { font-size: 14px; font-weight: 600; }
+.buy-place-info p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+/* ===== LIMPEZA MODULE ===== */
+.limpeza-accordion { margin-bottom: 12px; }
+.limpeza-accordion-header {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  cursor: pointer; display: flex; justify-content: space-between;
+  align-items: center; font-weight: 600; font-size: 15px;
+  transition: all var(--transition);
+}
+.limpeza-accordion-header:hover { border-color: var(--limpeza); }
+.limpeza-accordion.open .limpeza-accordion-header {
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-color: var(--limpeza); background: #DBEAFE22;
+}
+[data-theme="dark"] .limpeza-accordion.open .limpeza-accordion-header { background: #1E3A5F33; }
+.limpeza-accordion-header .la-arrow { transition: transform var(--transition); font-size: 12px; }
+.limpeza-accordion.open .la-arrow { transform: rotate(180deg); }
+.limpeza-accordion-body {
+  max-height: 0; overflow: hidden; transition: max-height 0.5s ease;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-top: none; border-radius: 0 0 var(--radius) var(--radius);
+}
+.limpeza-accordion.open .limpeza-accordion-body { max-height: 3000px; }
+.limpeza-step {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.limpeza-step:last-child { border-bottom: none; }
+.limpeza-step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--limpeza); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+}
+.limpeza-step-content { flex: 1; }
+.limpeza-step-content strong { font-size: 14px; }
+.limpeza-step-content p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 4px; }
+.limpeza-product {
+  display: inline-block; margin-top: 6px; padding: 3px 10px;
+  background: #DBEAFE; color: #1D4ED8; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+}
+[data-theme="dark"] .limpeza-product { background: #1E3A5F; color: #93C5FD; }
+.laundry-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.laundry-item {
+  background: var(--bg-section); border-radius: var(--radius-sm);
+  padding: 16px; border-left: 3px solid var(--limpeza);
+}
+.laundry-item h5 { font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.laundry-item p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ===== DICAS / CHECKLIST MODULE ===== */
+.checklist-section { margin-bottom: 24px; }
+.checklist-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 16px;
+}
+.checklist-header {
+  padding: 18px 20px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.checklist-header .ch-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #EDE9FE; color: var(--dicas);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+[data-theme="dark"] .checklist-header .ch-icon { background: #4C1D9533; }
+.checklist-header h4 { font-size: 16px; font-weight: 700; }
+.checklist-header p { font-size: 13px; color: var(--text-secondary); }
+.checklist-progress {
+  height: 4px; background: var(--bg-section); margin: 0 20px; margin-top: 12px; border-radius: 2px;
+}
+.checklist-progress-bar {
+  height: 100%; background: var(--dicas); border-radius: 2px;
+  transition: width 0.4s ease; width: 0%;
+}
+.checklist-items { padding: 8px 20px 16px; }
+.checklist-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: opacity var(--transition);
+}
+.checklist-item:last-child { border-bottom: none; }
+.checklist-item.checked { opacity: 0.5; }
+.checklist-item .ch-box {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); font-size: 12px; color: transparent;
+}
+.checklist-item.checked .ch-box {
+  background: var(--dicas); border-color: var(--dicas); color: white;
+}
+.checklist-item .ch-text { font-size: 14px; line-height: 1.5; }
+.checklist-item.checked .ch-text { text-decoration: line-through; }
+.checklist-item .ch-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ===== FINANCAS MODULE ===== */
+.shopping-list { margin-bottom: 24px; }
+.shopping-category { margin-bottom: 16px; }
+.shopping-category h4 {
+  font-size: 14px; font-weight: 700; color: var(--financas);
+  padding: 8px 0; border-bottom: 2px solid var(--financas);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+}
+.shopping-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: var(--bg-section);
+  border-radius: 8px; margin-bottom: 4px; font-size: 14px;
+}
+.shopping-item .si-check {
+  width: 20px; height: 20px; border-radius: 5px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--transition); font-size: 11px; color: transparent;
+}
+.shopping-item.bought .si-check { background: var(--financas); border-color: var(--financas); color: white; }
+.shopping-item.bought .si-name { text-decoration: line-through; opacity: 0.5; }
+.shopping-item .si-name { flex: 1; }
+.shopping-item .si-qty { color: var(--text-muted); font-size: 13px; }
+.add-item-row {
+  display: flex; gap: 8px; margin-top: 12px;
+}
+.add-item-row input { flex: 1; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hub-grid { grid-template-columns: 1fr; }
+  .profile-grid { grid-template-columns: repeat(2, 1fr); }
+  .header-title { font-size: 17px; }
+  .main { padding: 80px 16px 32px; }
+  .day-selector { gap: 6px; }
+  .day-btn { min-width: 80px; padding: 10px 14px; font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .profile-grid { grid-template-columns: 1fr 1fr; }
+  .tabs { gap: 2px; }
+  .tab { padding: 8px 14px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <button class="back-btn" id="backBtn" onclick="goHome()">←</button>
+    <div class="header-logo">LH</div>
+    <div class="header-title">Life<span>Hub</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="toggleTheme()" title="Modo escuro">🌙</button>
+    <button class="btn-icon" onclick="showDataModal()" title="Dados">💾</button>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ===== HUB VIEW ===== -->
+  <div id="hubView">
+    <div class="hub-greeting">
+      <h1 id="greetingText">Olá, Renan</h1>
+      <p id="greetingDate"></p>
+    </div>
+    <div class="hub-grid">
+      <div class="hub-card" data-module="saude" onclick="openModule('saude')">
+        <div class="hub-card-icon">🏥</div>
+        <h3>Saúde</h3>
+        <p>Perfil de saúde, médicos, consultas e resultados de exames</p>
+        <span class="badge active">Ativo</span>
+      </div>
+      <div class="hub-card" data-module="rotina" onclick="openModule('rotina')">
+        <div class="hub-card-icon">📋</div>
+        <h3>Rotina</h3>
+        <p>Dieta, suplementos, treinos e rotina diária completa</p>
+        <span class="badge active">Ativo</span>
+      </div>
+      <div class="hub-card" data-module="alimentar" onclick="openModule('alimentar')">
+        <div class="hub-card-icon">🍽️</div>
+        <h3>Alimentar</h3>
+        <p>Receitas, armazenamento e onde comprar mais barato</p>
+        <span class="badge active">Ativo</span>
+      </div>
+      <div class="hub-card" data-module="limpeza" onclick="openModule('limpeza')">
+        <div class="hub-card-icon">🧹</div>
+        <h3>Limpeza</h3>
+        <p>Guias de limpeza, produtos e lavanderia</p>
+        <span class="badge active">Ativo</span>
+      </div>
+      <div class="hub-card" data-module="dicas" onclick="openModule('dicas')">
+        <div class="hub-card-icon">💡</div>
+        <h3>Dicas Gerais</h3>
+        <p>Checklists de segurança e manutenção da casa</p>
+        <span class="badge active">Ativo</span>
+      </div>
+      <div class="hub-card" data-module="financas" onclick="openModule('financas')">
+        <div class="hub-card-icon">💰</div>
+        <h3>Finanças Domésticas</h3>
+        <p>Lista de compras e controle de gastos</p>
+        <span class="badge active">Ativo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MÓDULO ROTINA ===== -->
+  <div id="rotinaView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#E0E7FF;color:var(--rotina);">📋</div>
+      <div>
+        <h2>Rotina Semanal</h2>
+        <p>Dieta, suplementos e treinos — ciclo atual</p>
+      </div>
+    </div>
+
+    <div class="day-selector" id="daySelector"></div>
+    <div id="dayContent"></div>
+  </div>
+
+  <!-- ===== MÓDULO SAÚDE ===== -->
+  <div id="saudeView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#CCFBF1;color:var(--saude);">🏥</div>
+      <div>
+        <h2>Saúde</h2>
+        <p>Seu perfil de saúde, médicos e exames</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchSaudeTab('perfil')">Perfil</button>
+      <button class="tab" onclick="switchSaudeTab('medicos')">Médicos</button>
+      <button class="tab" onclick="switchSaudeTab('consultas')">Consultas</button>
+      <button class="tab" onclick="switchSaudeTab('exames')">Exames</button>
+    </div>
+
+    <!-- Perfil Tab -->
+    <div id="saudePerfil" class="tab-content active">
+      <div class="card">
+        <div class="card-title"><span class="icon">👤</span> Informações Pessoais</div>
+        <div class="profile-grid" id="profileGrid"></div>
+      </div>
+    </div>
+
+    <!-- Médicos Tab -->
+    <div id="saudeMedicos" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:16px;font-weight:600;">Meus Médicos</h3>
+        <button class="btn btn-primary btn-sm" onclick="openDoctorModal()">+ Adicionar</button>
+      </div>
+      <div id="doctorsList"></div>
+    </div>
+
+    <!-- Consultas Tab -->
+    <div id="saudeConsultas" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:16px;font-weight:600;">Histórico de Consultas</h3>
+        <button class="btn btn-primary btn-sm" onclick="openConsultaModal()">+ Adicionar</button>
+      </div>
+      <div id="consultasList"></div>
+    </div>
+
+    <!-- Exames Tab -->
+    <div id="saudeExames" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:16px;font-weight:600;">Resultados de Exames</h3>
+        <button class="btn btn-primary btn-sm" onclick="openExameModal()">+ Adicionar</button>
+      </div>
+      <div id="examesList"></div>
+    </div>
+  </div>
+
+  <!-- ===== MÓDULO ALIMENTAR ===== -->
+  <div id="alimentarView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#FEF3C7;color:var(--alimentar);">🍽️</div>
+      <div>
+        <h2>Alimentar</h2>
+        <p>Receitas, armazenamento e onde comprar</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchAlimentarTab('receitas')">Receitas</button>
+      <button class="tab" onclick="switchAlimentarTab('armazenamento')">Armazenamento</button>
+      <button class="tab" onclick="switchAlimentarTab('ondecomprar')">Onde Comprar</button>
+    </div>
+
+    <!-- Receitas Tab -->
+    <div id="alimentarReceitas" class="tab-content active">
+      <div id="receitasGrid" class="recipe-grid"></div>
+      <div id="receitaDetail" class="recipe-detail"></div>
+    </div>
+
+    <!-- Armazenamento Tab -->
+    <div id="alimentarArmazenamento" class="tab-content">
+      <div class="card">
+        <div class="card-title"><span class="icon">🧊</span> Frutas</div>
+        <div class="storage-grid" id="storageFrutas"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🥬</span> Verduras e Legumes</div>
+        <div class="storage-grid" id="storageVerduras"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🥩</span> Carnes e Proteínas</div>
+        <div class="storage-grid" id="storageCarnes"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🧀</span> Laticínios e Ovos</div>
+        <div class="storage-grid" id="storageLaticinios"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🫘</span> Grãos, Cereais e Outros</div>
+        <div class="storage-grid" id="storageGraos"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🧅</span> Temperos e Condimentos</div>
+        <div class="storage-grid" id="storageTemperos"></div>
+      </div>
+    </div>
+
+    <!-- Onde Comprar Tab -->
+    <div id="alimentarOndecomprar" class="tab-content">
+      <div class="card" style="border-left:3px solid var(--alimentar);margin-bottom:20px;">
+        <p style="font-size:14px;color:var(--text-secondary);">📍 Referência: <strong>Zona Sul de São Paulo — região do Aeroporto de Congonhas</strong>. Preços baseados em média histórica da região.</p>
+      </div>
+      <div id="ondeComprarContent"></div>
+    </div>
+  </div>
+  <!-- ===== MÓDULO LIMPEZA ===== -->
+  <div id="limpezaView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#DBEAFE;color:var(--limpeza);">🧹</div>
+      <div>
+        <h2>Limpeza</h2>
+        <p>Guias completos de limpeza, produtos e lavanderia</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchLimpezaTab('ambientes')">Ambientes</button>
+      <button class="tab" onclick="switchLimpezaTab('eletro')">Eletrodomésticos</button>
+      <button class="tab" onclick="switchLimpezaTab('lavanderia')">Lavanderia</button>
+    </div>
+    <div id="limpezaAmbientes" class="tab-content active"></div>
+    <div id="limpezaEletro" class="tab-content"></div>
+    <div id="limpezaLavanderia" class="tab-content"></div>
+  </div>
+
+  <!-- ===== MÓDULO DICAS GERAIS ===== -->
+  <div id="dicasView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#EDE9FE;color:var(--dicas);">💡</div>
+      <div>
+        <h2>Dicas Gerais</h2>
+        <p>Checklists e dicas para quem cuida da casa</p>
+      </div>
+    </div>
+    <div id="dicasContent"></div>
+  </div>
+
+  <!-- ===== MÓDULO FINANÇAS ===== -->
+  <div id="financasView" class="module-view">
+    <div class="module-header">
+      <div class="module-header-icon" style="background:#D1FAE5;color:var(--financas);">💰</div>
+      <div>
+        <h2>Finanças Domésticas</h2>
+        <p>Lista de compras inteligente</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchFinancasTab('lista')">Lista de Compras</button>
+      <button class="tab" onclick="switchFinancasTab('dicas')">Dicas de Economia</button>
+    </div>
+    <div id="financasLista" class="tab-content active"></div>
+    <div id="financasDicas" class="tab-content"></div>
+  </div>
+
+</main>
+
+<!-- MODAL: Dados (Export/Import) -->
+<div class="modal-overlay" id="dataModal">
+  <div class="modal">
+    <h3>💾 Gerenciar Dados</h3>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
+      Exporte seus dados como backup ou importe um arquivo JSON salvo anteriormente.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <button class="btn btn-primary" onclick="exportData()">📥 Exportar dados (JSON)</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 Importar dados (JSON)</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Limpar todos os dados</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('dataModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Adicionar Médico -->
+<div class="modal-overlay" id="doctorModal">
+  <div class="modal">
+    <h3>🩺 Adicionar Médico</h3>
+    <div class="form-group">
+      <label class="form-label">Nome</label>
+      <input class="form-input" id="docNome" placeholder="Dr. João Silva">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Especialidade</label>
+      <input class="form-input" id="docEspecialidade" placeholder="Cardiologista">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Telefone</label>
+      <input class="form-input" id="docTelefone" placeholder="(11) 99999-9999">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Endereço</label>
+      <input class="form-input" id="docEndereco" placeholder="Rua...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Convênio</label>
+      <input class="form-input" id="docConvenio" placeholder="Amil, SulAmérica...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-textarea" id="docObs" placeholder="Notas adicionais..."></textarea>
+    </div>
+    <input type="hidden" id="docEditIndex" value="-1">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('doctorModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDoctor()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Adicionar Consulta -->
+<div class="modal-overlay" id="consultaModal">
+  <div class="modal">
+    <h3>📅 Adicionar Consulta</h3>
+    <div class="form-group">
+      <label class="form-label">Data</label>
+      <input class="form-input" id="consData" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Médico</label>
+      <input class="form-input" id="consMedico" placeholder="Dr. João Silva">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Especialidade</label>
+      <input class="form-input" id="consEspecialidade" placeholder="Cardiologista">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações / Resultado</label>
+      <textarea class="form-textarea" id="consObs" placeholder="O que foi discutido, recomendações..."></textarea>
+    </div>
+    <input type="hidden" id="consEditIndex" value="-1">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('consultaModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveConsulta()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Adicionar Exame -->
+<div class="modal-overlay" id="exameModal">
+  <div class="modal">
+    <h3>🔬 Adicionar Exame</h3>
+    <div class="form-group">
+      <label class="form-label">Data</label>
+      <input class="form-input" id="exameData" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de Exame</label>
+      <input class="form-input" id="exameTipo" placeholder="Hemograma, Glicemia...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Laboratório</label>
+      <input class="form-input" id="exameLab" placeholder="Delboni, Fleury...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Resultado / Valores</label>
+      <textarea class="form-textarea" id="exameResultado" placeholder="Valores, referências, observações..."></textarea>
+    </div>
+    <input type="hidden" id="exameEditIndex" value="-1">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('exameModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveExame()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA STORE =====
+const DEFAULT_DATA = {
+  profile: {
+    nome: "Renan",
+    idade: "",
+    altura: "",
+    peso: "",
+    tipoSanguineo: "",
+    alergias: "",
+    observacoes: ""
+  },
+  doctors: [],
+  consultas: [],
+  exames: [],
+  rotina: getDefaultRotina()
+};
+
+function getDefaultRotina() {
+  return {
+    segunda: {
+      label: "Segunda", emoji: "🟢", tipo: "Musculação — Peito & Bíceps",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido", "Antibiótico acne (se dia alternado)"] },
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "16:30", title: "Lanche — Opção 1", tipo: "meal", items: ["Pão integral: 100 g (4 fatias)", "Atum ao natural (drenado): 120 g", "Requeijão light: 10–15 g"] },
+        { time: "18:30–19:30", title: "Treino — Peito & Bíceps", tipo: "treino", exercises: [
+          { grupo: "Peito", nome: "Supino reto com halteres", series: "3x10", carga: "24kg" },
+          { grupo: "Peito", nome: "Supino inclinado com halteres", series: "3x10", carga: "20kg" },
+          { grupo: "Peito", nome: "Crucifixo Máquina", series: "3x10", carga: "50kg" },
+          { grupo: "Bíceps", nome: "Rosca Direta com Halteres", series: "3x10", carga: "12kg" },
+          { grupo: "Bíceps", nome: "Rosca Martelo Alternado Banco Inclinado", series: "3x10", carga: "12kg" }
+        ]},
+        { time: "19:45", title: "Pós-treino", tipo: "rotina", items: ["Banho", "Rotina dermatológica noturna"] },
+        { time: "20:15", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    terca: {
+      label: "Terça", emoji: "🔵", tipo: "Futebol — Esforço Intenso",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido", "Antibiótico acne (se dia alternado)"] },
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "18:30", title: "Jantar antecipado", tipo: "meal", items: ["Arroz: 150 g", "Feijão: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes + azeite"] },
+        { time: "21:30–23:00", title: "Futebol", tipo: "treino", exercises: [
+          { grupo: "Cardio", nome: "Futebol — jogo completo", series: "~90 min", carga: "Intenso" }
+        ]},
+        { time: "23:00", title: "Pós-futebol (recuperação)", tipo: "suplemento", items: ["Whey protein: 30 g", "OU Pedido leve (Rappi): proteína magra, pouca gordura, porção moderada"] },
+        { time: "23:30", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    quarta: {
+      label: "Quarta", emoji: "🟡", tipo: "Core",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido", "Antibiótico acne (se dia alternado)"] },
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "15:30", title: "Lanche — Opção 2", tipo: "meal", items: ["Iogurte desnatado: 160 g", "Banana: 70 g", "Farelo de aveia: 40 g", "Whey: 15 g", "Granola: 30 g"] },
+        { time: "17:15–18:00", title: "Aula de Core/Abdômen (BioRitmo)", tipo: "treino", exercises: [
+          { grupo: "Core", nome: "Aula coletiva BioRitmo — Core/Abdômen", series: "~45 min", carga: "Moderado" }
+        ]},
+        { time: "19:30", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    quinta: {
+      label: "Quinta", emoji: "🟠", tipo: "Musculação — Perna & Ombro",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido", "Antibiótico acne (se dia alternado)"] },
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "16:30", title: "Lanche — Opção 3", tipo: "meal", items: ["Pão integral: 100 g", "Requeijão light: 10–15 g", "Whey: 30 g"] },
+        { time: "18:30–19:30", title: "Treino — Perna & Ombro", tipo: "treino", exercises: [
+          { grupo: "Perna", nome: "Goblet Squat com halter", series: "3x12", carga: "26kg" },
+          { grupo: "Perna", nome: "Cadeira Flexora", series: "3x12", carga: "50kg" },
+          { grupo: "Perna", nome: "Cadeira Extensora", series: "3x12", carga: "60kg" },
+          { grupo: "Perna", nome: "Afundo com Halteres", series: "3x8", carga: "14kg" },
+          { grupo: "Ombro", nome: "Elevação Lateral", series: "3x10", carga: "12kg" },
+          { grupo: "Ombro", nome: "Desenvolvimento com Halteres — pegada neutra", series: "3x10", carga: "16kg" }
+        ]},
+        { time: "19:45", title: "Pós-treino", tipo: "rotina", items: ["Banho", "Rotina dermatológica noturna"] },
+        { time: "20:15", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    sexta: {
+      label: "Sexta", emoji: "🔴", tipo: "Musculação — Costas & Tríceps",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido", "Antibiótico acne (se dia alternado)"] },
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "16:30", title: "Lanche — Opção 2", tipo: "meal", items: ["Iogurte desnatado: 160 g", "Banana: 70 g", "Farelo de aveia: 40 g", "Whey: 15 g", "Granola: 30 g"] },
+        { time: "18:30–19:30", title: "Treino — Costas & Tríceps", tipo: "treino", exercises: [
+          { grupo: "Costas", nome: "Puxada Aberta Barra Reta", series: "3x12", carga: "54kg" },
+          { grupo: "Costas", nome: "Remada com Prancha", series: "3x8", carga: "28kg" },
+          { grupo: "Costas", nome: "Remada baixa supinada", series: "3x12", carga: "52kg" },
+          { grupo: "Tríceps", nome: "Tríceps francês com polia e corda", series: "3x10", carga: "23,75kg" },
+          { grupo: "Tríceps", nome: "Tríceps Testa com Barra W", series: "3x10", carga: "15kg" },
+          { grupo: "Tríceps", nome: "Tríceps Coice Unilateral na Polia Baixa", series: "3x10", carga: "7,5kg" }
+        ]},
+        { time: "19:45", title: "Pós-treino", tipo: "rotina", items: ["Banho", "Rotina dermatológica noturna"] },
+        { time: "20:15", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    sabado: {
+      label: "Sábado", emoji: "⚽", tipo: "Futebol Manhã",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido"] },
+        { time: "10:00–12:00", title: "Futebol", tipo: "treino", exercises: [
+          { grupo: "Cardio", nome: "Futebol — jogo completo", series: "~120 min", carga: "Intenso" }
+        ]},
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "20:00", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    },
+    domingo: {
+      label: "Domingo", emoji: "🏁", tipo: "RACE — Full Body",
+      timeline: [
+        { time: "07:00", title: "Manhã", tipo: "rotina", items: ["Banho matinal", "Higiene dermatológica completa"] },
+        { time: "07:30", title: "Café da manhã", tipo: "meal", items: ["Pão integral: 50 g (2 fatias)", "Ovos: 150 g (3 ovos)", "Queijo minas frescal: 30 g"] },
+        { time: "07:30", title: "Suplementos / Remédios — manhã", tipo: "suplemento", items: ["Creatina: 6 g", "Finasterida: 1 comprimido", "Minoxidil oral: 1 comprimido"] },
+        { time: "10:10–11:00", title: "RACE (BioRitmo)", tipo: "treino", exercises: [
+          { grupo: "Full Body", nome: "RACE — Aula coletiva BioRitmo", series: "~50 min", carga: "Alto" }
+        ]},
+        { time: "12:30", title: "Almoço", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras: à vontade", "Azeite: 2 g"] },
+        { time: "20:00", title: "Jantar", tipo: "meal", items: ["Arroz branco cozido: 150 g", "Feijão cozido: 100 g", "Frango: 175 g cozido (~230 g cru)", "Legumes e verduras", "Azeite: 2 g"] },
+        { time: "22:00", title: "Antes de dormir", tipo: "suplemento", items: ["Multivitamínico: 1 cápsula"] }
+      ]
+    }
+  };
+}
+
+// ===== LOAD / SAVE =====
+let appData;
+function loadData() {
+  try {
+    const saved = localStorage.getItem('lifehub_data');
+    if (saved) {
+      appData = JSON.parse(saved);
+      // merge any missing keys from default
+      for (const key in DEFAULT_DATA) {
+        if (!(key in appData)) appData[key] = DEFAULT_DATA[key];
+      }
+    } else {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  } catch(e) {
+    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+function saveData() {
+  localStorage.setItem('lifehub_data', JSON.stringify(appData));
+}
+
+// ===== NAVIGATION =====
+let currentModule = null;
+function openModule(name) {
+  document.getElementById('hubView').style.display = 'none';
+  document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
+  const view = document.getElementById(name + 'View');
+  if (view) { view.classList.add('active'); }
+  document.getElementById('backBtn').classList.add('visible');
+  currentModule = name;
+  window.scrollTo(0, 0);
+  if (name === 'rotina') initRotina();
+  if (name === 'saude') initSaude();
+  if (name === 'alimentar') { currentRecipe = null; initAlimentar(); }
+  if (name === 'limpeza') initLimpeza();
+  if (name === 'dicas') initDicas();
+  if (name === 'financas') initFinancas();
+}
+function goHome() {
+  document.getElementById('hubView').style.display = 'block';
+  document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('backBtn').classList.remove('visible');
+  currentModule = null;
+  window.scrollTo(0, 0);
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('lifehub_theme', isDark ? 'light' : 'dark');
+}
+function initTheme() {
+  const saved = localStorage.getItem('lifehub_theme');
+  if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+}
+
+// ===== GREETING =====
+function setGreeting() {
+  const h = new Date().getHours();
+  let greeting = 'Boa noite';
+  if (h >= 5 && h < 12) greeting = 'Bom dia';
+  else if (h >= 12 && h < 18) greeting = 'Boa tarde';
+  document.getElementById('greetingText').textContent = `${greeting}, ${appData.profile.nome || 'Renan'}`;
+  const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('greetingDate').textContent = new Date().toLocaleDateString('pt-BR', options);
+}
+
+// ===== ROTINA MODULE =====
+let selectedDay = 'segunda';
+function initRotina() {
+  const days = ['segunda','terca','quarta','quinta','sexta','sabado','domingo'];
+  // auto-select today
+  const jsDay = new Date().getDay(); // 0=sun
+  const dayMap = [6,0,1,2,3,4,5]; // sun=6, mon=0, ...
+  selectedDay = days[dayMap[jsDay]] || 'segunda';
+  renderDaySelector(days);
+  renderDay(selectedDay);
+}
+function renderDaySelector(days) {
+  const container = document.getElementById('daySelector');
+  container.innerHTML = days.map(d => {
+    const day = appData.rotina[d];
+    return `<button class="day-btn ${d === selectedDay ? 'active' : ''}" onclick="selectDay('${d}')">
+      ${day.emoji} ${day.label}
+      <span class="day-label">${day.tipo.split('—')[0].trim()}</span>
+    </button>`;
+  }).join('');
+}
+function selectDay(day) {
+  selectedDay = day;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  renderDay(day);
+}
+function renderDay(day) {
+  const data = appData.rotina[day];
+  if (!data) return;
+  let html = `<div class="card">
+    <div class="card-title"><span class="icon">${data.emoji}</span> ${data.label}-feira — ${data.tipo}</div>
+    <div class="timeline">`;
+  data.timeline.forEach(item => {
+    const isMeal = item.tipo === 'meal';
+    html += `<div class="timeline-item ${isMeal ? 'meal' : ''}">
+      <div class="timeline-dot"></div>
+      <div class="timeline-time">${item.time}</div>
+      <div class="timeline-title">${item.title}</div>`;
+    if (item.exercises) {
+      html += `<table class="exercise-table">
+        <thead><tr><th>Grupo</th><th>Exercício</th><th>Séries</th><th>Carga</th></tr></thead><tbody>`;
+      item.exercises.forEach(ex => {
+        html += `<tr>
+          <td><span class="muscle-group">${ex.grupo}</span></td>
+          <td>${ex.nome}</td><td>${ex.series}</td><td>${ex.carga}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+    }
+    if (item.items) {
+      html += `<ul class="timeline-details">`;
+      item.items.forEach(i => { html += `<li>${i}</li>`; });
+      html += `</ul>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div></div>`;
+
+  // observation card
+  html += `<div class="card" style="border-left:3px solid var(--rotina);">
+    <div class="card-title"><span class="icon">📌</span> Observação sobre carnes</div>
+    <p style="font-size:14px;color:var(--text-secondary);">Frango / carne / peixe: <strong>175 g cozido ≈ 230 g cru</strong>. Use peso cru apenas para planejamento de compras e preparo.</p>
+  </div>`;
+
+  document.getElementById('dayContent').innerHTML = html;
+}
+
+// ===== SAÚDE MODULE =====
+function initSaude() { renderProfile(); renderDoctors(); renderConsultas(); renderExames(); }
+function switchSaudeTab(tab) {
+  document.querySelectorAll('#saudeView .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#saudeView .tab-content').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('saude' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+
+// Profile
+function renderProfile() {
+  const fields = [
+    { key: 'nome', label: 'Nome' },
+    { key: 'idade', label: 'Idade' },
+    { key: 'altura', label: 'Altura' },
+    { key: 'peso', label: 'Peso' },
+    { key: 'tipoSanguineo', label: 'Tipo Sanguíneo' },
+    { key: 'alergias', label: 'Alergias' },
+    { key: 'observacoes', label: 'Observações' }
+  ];
+  document.getElementById('profileGrid').innerHTML = fields.map(f =>
+    `<div class="profile-item">
+      <div class="label">${f.label}</div>
+      <div class="value editable" onclick="editProfileField('${f.key}', '${f.label}')">${appData.profile[f.key] || '—'}</div>
+    </div>`
+  ).join('');
+}
+function editProfileField(key, label) {
+  const current = appData.profile[key] || '';
+  const val = prompt(`${label}:`, current);
+  if (val !== null) {
+    appData.profile[key] = val;
+    saveData(); renderProfile(); setGreeting();
+    showToast('Perfil atualizado');
+  }
+}
+
+// Doctors
+function renderDoctors() {
+  const list = document.getElementById('doctorsList');
+  if (!appData.doctors.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🩺</div><p>Nenhum médico cadastrado ainda</p></div>`;
+    return;
+  }
+  list.innerHTML = appData.doctors.map((d, i) =>
+    `<div class="doctor-card">
+      <div class="doc-icon">🩺</div>
+      <div class="doc-info" style="flex:1;">
+        <h4>${d.nome}</h4>
+        <p>${d.especialidade}${d.convenio ? ' • ' + d.convenio : ''}</p>
+        <p>${d.telefone || ''}${d.endereco ? ' • ' + d.endereco : ''}</p>
+        ${d.obs ? '<p style="margin-top:4px;font-style:italic;">' + d.obs + '</p>' : ''}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="editDoctor(${i})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteDoctor(${i})">🗑️</button>
+      </div>
+    </div>`
+  ).join('');
+}
+function openDoctorModal(idx) {
+  ['docNome','docEspecialidade','docTelefone','docEndereco','docConvenio','docObs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('docEditIndex').value = idx !== undefined ? idx : -1;
+  if (idx !== undefined) {
+    const d = appData.doctors[idx];
+    document.getElementById('docNome').value = d.nome || '';
+    document.getElementById('docEspecialidade').value = d.especialidade || '';
+    document.getElementById('docTelefone').value = d.telefone || '';
+    document.getElementById('docEndereco').value = d.endereco || '';
+    document.getElementById('docConvenio').value = d.convenio || '';
+    document.getElementById('docObs').value = d.obs || '';
+  }
+  openModal('doctorModal');
+}
+function saveDoctor() {
+  const doc = {
+    nome: document.getElementById('docNome').value,
+    especialidade: document.getElementById('docEspecialidade').value,
+    telefone: document.getElementById('docTelefone').value,
+    endereco: document.getElementById('docEndereco').value,
+    convenio: document.getElementById('docConvenio').value,
+    obs: document.getElementById('docObs').value
+  };
+  if (!doc.nome) { alert('Preencha o nome do médico'); return; }
+  const idx = parseInt(document.getElementById('docEditIndex').value);
+  if (idx >= 0) appData.doctors[idx] = doc;
+  else appData.doctors.push(doc);
+  saveData(); renderDoctors(); closeModal('doctorModal');
+  showToast(idx >= 0 ? 'Médico atualizado' : 'Médico adicionado');
+}
+function editDoctor(i) { openDoctorModal(i); }
+function deleteDoctor(i) {
+  if (confirm('Remover este médico?')) {
+    appData.doctors.splice(i, 1); saveData(); renderDoctors();
+    showToast('Médico removido');
+  }
+}
+
+// Consultas
+function renderConsultas() {
+  const list = document.getElementById('consultasList');
+  if (!appData.consultas.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📅</div><p>Nenhuma consulta registrada</p></div>`;
+    return;
+  }
+  const sorted = appData.consultas.map((c,i) => ({...c, _i:i})).sort((a,b) => b.data.localeCompare(a.data));
+  list.innerHTML = sorted.map(c =>
+    `<div class="exam-card">
+      <div class="exam-icon">📅</div>
+      <div class="exam-info" style="flex:1;">
+        <h4>${c.medico} — ${c.especialidade || ''}</h4>
+        <p>${formatDate(c.data)}</p>
+        ${c.obs ? '<p style="margin-top:4px;">' + c.obs + '</p>' : ''}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="editConsulta(${c._i})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteConsulta(${c._i})">🗑️</button>
+      </div>
+    </div>`
+  ).join('');
+}
+function openConsultaModal(idx) {
+  ['consData','consMedico','consEspecialidade','consObs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('consEditIndex').value = idx !== undefined ? idx : -1;
+  if (idx !== undefined) {
+    const c = appData.consultas[idx];
+    document.getElementById('consData').value = c.data || '';
+    document.getElementById('consMedico').value = c.medico || '';
+    document.getElementById('consEspecialidade').value = c.especialidade || '';
+    document.getElementById('consObs').value = c.obs || '';
+  }
+  openModal('consultaModal');
+}
+function saveConsulta() {
+  const c = {
+    data: document.getElementById('consData').value,
+    medico: document.getElementById('consMedico').value,
+    especialidade: document.getElementById('consEspecialidade').value,
+    obs: document.getElementById('consObs').value
+  };
+  if (!c.data || !c.medico) { alert('Preencha data e médico'); return; }
+  const idx = parseInt(document.getElementById('consEditIndex').value);
+  if (idx >= 0) appData.consultas[idx] = c;
+  else appData.consultas.push(c);
+  saveData(); renderConsultas(); closeModal('consultaModal');
+  showToast(idx >= 0 ? 'Consulta atualizada' : 'Consulta registrada');
+}
+function editConsulta(i) { openConsultaModal(i); }
+function deleteConsulta(i) {
+  if (confirm('Remover esta consulta?')) {
+    appData.consultas.splice(i, 1); saveData(); renderConsultas();
+    showToast('Consulta removida');
+  }
+}
+
+// Exames
+function renderExames() {
+  const list = document.getElementById('examesList');
+  if (!appData.exames.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🔬</div><p>Nenhum exame registrado</p></div>`;
+    return;
+  }
+  const sorted = appData.exames.map((e,i) => ({...e, _i:i})).sort((a,b) => b.data.localeCompare(a.data));
+  list.innerHTML = sorted.map(e =>
+    `<div class="exam-card">
+      <div class="exam-icon">🔬</div>
+      <div class="exam-info" style="flex:1;">
+        <h4>${e.tipo}</h4>
+        <p>${formatDate(e.data)}${e.lab ? ' • ' + e.lab : ''}</p>
+        ${e.resultado ? '<p style="margin-top:4px;white-space:pre-wrap;">' + e.resultado + '</p>' : ''}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="editExame(${e._i})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteExame(${e._i})">🗑️</button>
+      </div>
+    </div>`
+  ).join('');
+}
+function openExameModal(idx) {
+  ['exameData','exameTipo','exameLab','exameResultado'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('exameEditIndex').value = idx !== undefined ? idx : -1;
+  if (idx !== undefined) {
+    const e = appData.exames[idx];
+    document.getElementById('exameData').value = e.data || '';
+    document.getElementById('exameTipo').value = e.tipo || '';
+    document.getElementById('exameLab').value = e.lab || '';
+    document.getElementById('exameResultado').value = e.resultado || '';
+  }
+  openModal('exameModal');
+}
+function saveExame() {
+  const e = {
+    data: document.getElementById('exameData').value,
+    tipo: document.getElementById('exameTipo').value,
+    lab: document.getElementById('exameLab').value,
+    resultado: document.getElementById('exameResultado').value
+  };
+  if (!e.data || !e.tipo) { alert('Preencha data e tipo do exame'); return; }
+  const idx = parseInt(document.getElementById('exameEditIndex').value);
+  if (idx >= 0) appData.exames[idx] = e;
+  else appData.exames.push(e);
+  saveData(); renderExames(); closeModal('exameModal');
+  showToast(idx >= 0 ? 'Exame atualizado' : 'Exame registrado');
+}
+function editExame(i) { openExameModal(i); }
+function deleteExame(i) {
+  if (confirm('Remover este exame?')) {
+    appData.exames.splice(i, 1); saveData(); renderExames();
+    showToast('Exame removido');
+  }
+}
+
+// ===== ALIMENTAR MODULE =====
+const RECEITAS = [
+  {
+    id: 'fettuccine-shimeji',
+    nome: 'Fettuccine Cremoso de Shimeji com Filet Mignon',
+    descricao: 'Massa cremosa com cogumelos caramelizados e carne nobre',
+    tempo: '45 min', porcoes: '2–3', dificuldade: 'Médio',
+    ingredientes: [
+      { item: 'Fettuccine', qty: '400 g' },
+      { item: 'Shimeji', qty: '2 bandejas' },
+      { item: 'Filet mignon', qty: '300 g' },
+      { item: 'Creme de leite fresco', qty: '1 caixa' },
+      { item: 'Parmesão ralado', qty: '100 g' },
+      { item: 'Cebola picada', qty: '1 unidade' },
+      { item: 'Alho', qty: '2 dentes pequenos' },
+      { item: 'Manteiga', qty: '2 colheres de sopa' },
+      { item: 'Azeite', qty: 'Fio generoso' },
+      { item: 'Sal e pimenta do reino', qty: 'A gosto' }
+    ],
+    dicasIngredientes: [
+      'Shimeji: prefira os frescos, com chapéus firmes e sem manchas escuras. Evite os que estão moles ou com cheiro forte.',
+      'Filet mignon: escolha peças de cor vermelho-vivo, firme ao toque. Evite as que estão escurecidas ou com excesso de líquido na embalagem.',
+      'Creme de leite: use fresco (caixinha), não o de latinha. O fresco emulsiona melhor com a massa.',
+      'Parmesão: prefira o ralado na hora ou o da geladeira (tipo Vigor ou similar). Evite o de saquinho desidratado.'
+    ],
+    etapas: [
+      { titulo: 'Mise en place', tempo: '5 min', instrucoes: 'Corte a base branca dura dos shimejis e separe os raminhos com a mão. Não lave em água — se tiver sujeira, passe papel toalha. Pique 2 dentes de alho bem pequenos. Corte o filet mignon em tiras médias (estilo strogonoff) e tempere levemente com sal e pimenta.' },
+      { titulo: 'Ferver a água da massa', tempo: '1 min', instrucoes: 'Panela grande com 3 a 4 litros de água e 2 colheres de sopa de sal. Fogo alto.' },
+      { titulo: 'Dourar o shimeji', tempo: '8 min', instrucoes: 'Frigideira grande, fogo alto. Coloque 1 colher de manteiga + 1 fio generoso de azeite. Quando estiver quente, coloque todo o shimeji. NÃO MEXA por 2 minutos — isso cria caramelização. Depois mexa e cozinhe mais 4 minutos. Tempere com pitada de sal e pimenta. Reserve em um prato.' },
+      { titulo: 'Selar a carne', tempo: '3 min', instrucoes: 'Mesma frigideira, fogo alto, fio de azeite. Coloque o filet mignon. NÃO MEXA por 1 minuto. Depois salteie por mais 1 minuto. A carne deve só dourar por fora. Retire da panela.' },
+      { titulo: 'Base do molho', tempo: '5 min', instrucoes: 'Na mesma frigideira, coloque 1 colher de manteiga. Adicione a cebola e refogue 3 minutos. Adicione o alho e refogue 1 minuto.' },
+      { titulo: 'Montar o molho', tempo: '5 min', instrucoes: 'Volte o shimeji para a panela e misture bem. Adicione todo o creme de leite fresco. Deixe reduzir 3–4 minutos. Adicione metade do parmesão e pimenta do reino. O molho deve ficar cremoso e aromático.' },
+      { titulo: 'Cozinhar a massa', tempo: '10 min', instrucoes: 'Quando a água estiver fervendo, coloque 400 g de fettuccine. Mexa no primeiro minuto. Cozinhe 1 MINUTO A MENOS que o tempo da embalagem.' },
+      { titulo: 'Finalização (segredo de restaurante)', tempo: '2 min', instrucoes: 'Quando a massa estiver pronta, transfira direto para o molho. Adicione 1 concha da água da massa. Misture bem. Volte a carne para a panela. Salteie 1 minuto. Isso emulsiona o molho.' },
+      { titulo: 'Servir', tempo: '2 min', instrucoes: 'Desligue o fogo. Adicione o resto do parmesão, pimenta e fio de azeite. Misture. Use um pegador e gire a massa no prato formando um ninho alto. Por cima: carne, shimeji e parmesão.' }
+    ]
+  },
+  {
+    id: 'poke-salmao',
+    nome: 'Poke de Salmão',
+    descricao: 'Bowl japonês com arroz temperado, salmão fresco e toppings crocantes',
+    tempo: '50 min', porcoes: '2', dificuldade: 'Fácil',
+    ingredientes: [
+      { item: 'Arroz japonês (Momiji)', qty: '1 xícara' },
+      { item: 'Água', qty: '1,2 xícara' },
+      { item: 'Vinagre de arroz', qty: '1 colher de sopa' },
+      { item: 'Açúcar', qty: '1 colher de chá' },
+      { item: 'Sal', qty: '½ colher de chá' },
+      { item: 'Salmão fresco (sashimi)', qty: '250 g' },
+      { item: 'Kani', qty: '4–5 unidades' },
+      { item: 'Cream cheese', qty: '2 colheres generosas' },
+      { item: 'Couve (para crispy)', qty: '2 punhados' },
+      { item: 'Azeite', qty: '1 colher de chá' }
+    ],
+    dicasIngredientes: [
+      'Arroz japonês: use Momiji ou Koshihikari. Esse tipo de grão é mais curto e fica pegajoso na medida certa. Não substitua por arroz comum.',
+      'Salmão: compre em peixaria de confiança. Deve estar com cor laranja vibrante e uniforme, sem manchas marrons. Peça "para sashimi" — indica frescor adequado para consumo cru.',
+      'Kani: prefira os de boa qualidade (tipo Kani-Kama). Evite os muito baratos que são quase só amido.',
+      'Couve: escolha folhas firmes, verde-escuro, sem manchas amareladas. Quanto mais fresca, mais crocante fica na airfryer.'
+    ],
+    etapas: [
+      { titulo: 'Lavar o arroz', tempo: '5 min', instrucoes: 'Coloque 1 xícara de arroz em uma tigela. Cubra com água, mexa com a mão e escorra. Repita 4 vezes. A água deve sair bem menos branca. Escorra bem e deixe descansar 5 minutos.' },
+      { titulo: 'Cozinhar o arroz', tempo: '12 min', instrucoes: 'Na panela: arroz lavado + 1,2 xícara de água. Nivele o arroz balançando a panela. Fogo médio. Quando ferver, abaixe para fogo mínimo imediatamente e tampe. Cozinhe por 12 minutos. NÃO ABRA A PANELA.' },
+      { titulo: 'Preparar o tempero do arroz', tempo: '2 min', instrucoes: 'Enquanto o arroz cozinha: misture em um potinho 1 colher de sopa de vinagre de arroz, 1 colher de chá de açúcar e ½ colher de chá de sal. Mexa até dissolver. Reserve.' },
+      { titulo: 'Preparar a couve crispy', tempo: '8 min', instrucoes: 'Seque bem a couve se estiver úmida. Tempere com 1 colher de chá de azeite e pitada de sal. Misture bem. Airfryer: 160°C por 6–8 minutos. Na metade do tempo, abra e mexa levemente. Deve ficar sequinha e crocante. Reserve.' },
+      { titulo: 'Descanso do arroz', tempo: '10 min', instrucoes: 'Depois dos 12 minutos: desligue o fogo e NÃO ABRA A PANELA. Deixe descansar 10 minutos. Esse descanso termina o cozimento.' },
+      { titulo: 'Preparar os toppings', tempo: '5 min', instrucoes: 'Salmão: retire da embalagem, seque com papel toalha. Corte em tiras e depois em cubos de ~1,5 cm. Use faca bem afiada para não rasgar o peixe. Kani: desfie com a mão (fica mais bonito no poke). Cream cheese: separe duas colheres generosas. Reserve tudo.' },
+      { titulo: 'Temperar o arroz', tempo: '4 min', instrucoes: 'Abra a panela. O arroz deve estar brilhante, cozido e unido mas não empapado. Coloque em uma tigela grande. Adicione o tempero de vinagre. Misture DELICADAMENTE, fazendo movimento de cortar e levantar — nunca mexendo forte. Deixe esfriar 3–4 minutos (deve ficar morno, não quente).' },
+      { titulo: 'Montagem do poke', tempo: '3 min', instrucoes: 'Divida o arroz em dois bowls. Monte em setores (não misture tudo): 1) Arroz japonês na base. 2) Cubos de salmão de um lado. 3) Colheradas de cream cheese em pontos. 4) Kani desfiado do outro lado. 5) Couve crispy por cima no topo.' },
+      { titulo: 'Toque final (opcional)', tempo: '1 min', instrucoes: 'Se tiver em casa: pingue 3–4 gotas de limão no salmão (fica muito mais fresco). Adicione um fio de shoyu e pimenta a gosto.' }
+    ]
+  }
+];
+
+const STORAGE_DATA = {
+  frutas: [
+    { nome: '🍌 Banana', dica: 'Guarde em temperatura ambiente, longe do sol direto. Para amadurecer rápido, coloque em saco de papel. Para durar mais, separe do cacho e envolva as pontas com filme plástico. Na geladeira a casca escurece mas a fruta conserva por mais 5 dias.' },
+    { nome: '🍎 Maçã', dica: 'Geladeira, na gaveta de frutas. Dura até 4 semanas refrigerada. Fora da geladeira, amadurece rápido e libera etileno que amadurece outras frutas por perto — mantenha separada.' },
+    { nome: '🍋 Limão', dica: 'Geladeira em saco plástico fechado. Dura até 4 semanas. Se cortou e não usou tudo, guarde com a parte cortada para baixo em pote fechado na geladeira (dura 3–4 dias).' },
+    { nome: '🍊 Laranja', dica: 'Temperatura ambiente dura 1 semana. Na geladeira dura até 3 semanas. Não empilhe muitas — o peso machuca as de baixo.' },
+    { nome: '🫐 Morango', dica: 'Geladeira, sem lavar. Lave apenas antes de consumir. Guarde em pote com papel toalha no fundo para absorver umidade. Dura 3–5 dias. Congela bem: lave, seque, coloque em assadeira no freezer e depois transfira para saco.' },
+    { nome: '🍇 Uva', dica: 'Geladeira, no saco original ou em pote aberto. Não lave antes de guardar. Lave só na hora de comer. Dura até 2 semanas na geladeira.' },
+    { nome: '🥑 Abacate', dica: 'Verde: temperatura ambiente até amadurecer (3–5 dias). Maduro: geladeira, dura mais 2–3 dias. Cortou e sobrou: passe limão na parte exposta, cubra com filme plástico rente à polpa e guarde na geladeira.' },
+    { nome: '🍉 Melancia', dica: 'Inteira em temperatura ambiente dura até 2 semanas. Cortada: geladeira, coberta com filme plástico, consumir em até 3 dias.' }
+  ],
+  verduras: [
+    { nome: '🥬 Alface', dica: 'Lave, seque bem (centrífuga ou papel toalha) e guarde em pote fechado com papel toalha no fundo. Geladeira, dura 5–7 dias. O papel toalha absorve umidade e evita que murche.' },
+    { nome: '🥦 Brócolis', dica: 'Geladeira, em saco plástico entreaberto. Não lave antes de guardar. Dura 5–7 dias. Para congelar: separe em floretes, branqueie (água fervente 2 min + banho de gelo), seque e congele em saco.' },
+    { nome: '🥕 Cenoura', dica: 'Geladeira, em saco plástico. Retire as folhas (roubam umidade). Dura 2–3 semanas. Descascada e cortada: submerja em água em pote fechado na geladeira, troque a água a cada 2 dias — dura 1 semana.' },
+    { nome: '🍅 Tomate', dica: 'Se verde/firma: temperatura ambiente com a parte do talo para cima até amadurecer. Se maduro: geladeira, dura 5–7 dias. Nunca guarde em saco plástico fechado — abafa e estraga rápido.' },
+    { nome: '🧅 Cebola', dica: 'Inteira: local seco, arejado, escuro, fora da geladeira. Dura semanas. Cortada/descascada: geladeira em pote fechado, consumir em 7 dias. Nunca guarde cebola inteira na geladeira — a umidade estraga.' },
+    { nome: '🧄 Alho', dica: 'Cabeça inteira: local seco e arejado, fora da geladeira. Dura até 2 meses. Dentes descascados: geladeira em pote fechado, dura 1 semana. Alho picado: geladeira em azeite, dura 2 semanas.' },
+    { nome: '🫑 Pimentão', dica: 'Geladeira, na gaveta, em saco plástico aberto. Dura até 2 semanas inteiro. Cortado: pote fechado na geladeira, consumir em 3–4 dias.' },
+    { nome: '🥒 Pepino', dica: 'Geladeira, envolto em papel toalha dentro de saco plástico. Dura 1 semana. Cortado: pote fechado, consumir em 2 dias.' },
+    { nome: '🥔 Batata', dica: 'Local escuro, seco e fresco (não geladeira). A luz faz brotar e desenvolver solanina (substância tóxica — as partes verdes). Dura 2–3 semanas. Não guarde perto de cebola — aceleram a deterioração uma da outra.' }
+  ],
+  carnes: [
+    { nome: '🍗 Frango', dica: 'Geladeira: consumir em até 2 dias. Freezer: dura 6–9 meses. Para descongelar: geladeira (12–24h), nunca em temperatura ambiente. Dica: congele em porções individuais de ~230 g (seu padrão de consumo) para facilitar o dia a dia.' },
+    { nome: '🥩 Carne bovina (filet, patinho, etc)', dica: 'Geladeira: consumir em até 3 dias. Freezer: dura 4–6 meses. Congele em porções, retire o máximo de ar do saco. Descongele na geladeira.' },
+    { nome: '🐟 Peixe/Salmão', dica: 'Geladeira: consumir no mesmo dia ou no dia seguinte (muito perecível). Freezer: dura até 3 meses. Para sashimi: compre fresco no dia. Se congelar, descongele na geladeira e use imediatamente.' },
+    { nome: '🥫 Atum enlatado', dica: 'Fechado: despensa, dura anos. Aberto: transfira para pote de vidro, geladeira, consumir em 2 dias. Nunca guarde na própria lata aberta.' },
+    { nome: '🥚 Ovos', dica: 'Geladeira, na embalagem original (não na porta — a temperatura oscila). Dura 3–5 semanas a partir da data de embalagem. Teste de frescor: coloque em água — se afundar, está fresco; se boiar, descarte.' }
+  ],
+  laticinios: [
+    { nome: '🧀 Queijo minas frescal', dica: 'Geladeira, em pote fechado. Troque o soro a cada 2 dias. Dura 7–10 dias. Se criar limo ou cheiro forte, descarte.' },
+    { nome: '🧈 Manteiga', dica: 'Geladeira: dura 1–2 meses. Freezer: dura 6 meses. Fora da geladeira fica rançosa rápido. Para uso diário, mantenha pequena porção fora e o restante refrigerado.' },
+    { nome: '🥛 Leite', dica: 'Aberto: geladeira, consumir em 3–5 dias. Nunca devolva leite servido ao recipiente original. UHT fechado dura meses na despensa.' },
+    { nome: '🫙 Requeijão', dica: 'Geladeira após aberto. Consumir em até 30 dias. Use sempre talher limpo — não mergulhe faca suja, isso contamina.' },
+    { nome: '🥛 Iogurte', dica: 'Geladeira sempre. Respeitar a validade. Aberto: consumir em 3 dias. Não congele — altera a textura.' },
+    { nome: '🧀 Parmesão', dica: 'Em bloco: geladeira em papel manteiga + filme plástico (permite respirar), dura semanas. Ralado: pote fechado na geladeira, consumir em 5–7 dias.' }
+  ],
+  graos: [
+    { nome: '🍚 Arroz (branco/japonês)', dica: 'Cru: pote fechado na despensa, local seco. Dura 6+ meses. Cozido: geladeira em pote fechado, consumir em 3 dias. Congela bem — distribua em porções e congele (dura 1 mês).' },
+    { nome: '🫘 Feijão', dica: 'Cru: pote fechado na despensa, dura 6+ meses. Cozido: geladeira 3–5 dias. Congele em porções com caldo (dura 3 meses). Dica: cozinhe uma panela grande e congele em porções semanais.' },
+    { nome: '🍞 Pão integral', dica: 'Temperatura ambiente: consumir em 3–5 dias. Para durar mais: congele fatiado (retire do freezer conforme necessário — descongela em 15 min ou use a torradeira direto).' },
+    { nome: '🥣 Aveia/Granola', dica: 'Pote fechado, despensa seca. Dura 6+ meses. Depois de aberto, feche bem para não pegar umidade (fica mole).' },
+    { nome: '🍝 Massa seca (fettuccine, etc)', dica: 'Despensa, local seco. Fechada dura 1–2 anos. Aberta: feche bem o pacote ou transfira para pote. Cozida: geladeira com fio de azeite, consumir em 3 dias.' },
+    { nome: '💪 Whey Protein', dica: 'Pote fechado, local seco e fresco, longe do sol. Não precisa de geladeira. Validade longa. Sempre use colher seca — umidade dentro do pote causa grumos.' }
+  ],
+  temperos: [
+    { nome: '🫒 Azeite', dica: 'Local escuro e fresco, fora do fogão (calor oxida). Prefira garrafa escura. Aberto: consumir em até 3 meses para máximo sabor. Nunca na geladeira — solidifica.' },
+    { nome: '🧂 Sal', dica: 'Pote fechado, despensa seca. Dura indefinidamente. Se grumar, coloque grãos de arroz dentro do saleiro — absorvem umidade.' },
+    { nome: '🌶️ Pimenta do reino', dica: 'Grãos inteiros duram mais que moída. Guarde em pote fechado, longe do calor. Moída na hora é sempre melhor.' },
+    { nome: '🫚 Gengibre', dica: 'Geladeira em saco plástico: dura 3 semanas. Freezer: dura 3 meses (rale direto do congelado, sem descongelar). Descascado: submerso em vodka ou vinho na geladeira dura semanas.' },
+    { nome: '🌿 Temperos frescos (salsinha, cebolinha)', dica: 'Geladeira: envolva em papel toalha úmido + saco plástico, dura 1 semana. Ou: coloque em copo com água na geladeira como um buquê. Para congelar: pique e congele em forminhas de gelo com água.' }
+  ]
+};
+
+const ONDE_COMPRAR = [
+  {
+    categoria: '🍎 Frutas, Verduras e Legumes',
+    icone: '🥬',
+    locais: [
+      { nome: 'Feiras livres da região', icone: '🏕️', desc: 'Melhor custo-benefício para frutas, verduras e legumes frescos. Na região de Congonhas: Feira da Rua Domingos de Morais (terças e sábados), Feira da Vila Mariana (quartas). Chegue cedo (7h–9h) para as melhores opções, e no final (12h–13h) para os melhores preços.' },
+      { nome: 'Sacolão/Hortifruti', icone: '🥕', desc: 'Boa opção para dias sem feira. Variedade ampla e preços intermediários. Na região: Oba Hortifruti (unidades na Av. Jabaquara e Vl. Mariana) tem boa qualidade.' },
+      { nome: 'Assaí Atacadista', icone: '📦', desc: 'Vale para compras maiores de frutas que duram (maçã, laranja, limão). Preço por kg costuma ser 30–40% menor. Unidade mais próxima: Assaí Jabaquara (Av. Engenheiro Armando de Arruda Pereira).' }
+    ]
+  },
+  {
+    categoria: '🥩 Carnes e Proteínas',
+    icone: '🥩',
+    locais: [
+      { nome: 'Açougues locais / Casa de Carnes', icone: '🔪', desc: 'Melhor para frango, carne bovina e cortes especiais. Costumam ter preços melhores que supermercado e a carne é cortada na hora. Dica: compre a proteína da semana toda de uma vez e congele em porções de 230 g (seu padrão).' },
+      { nome: 'Assaí Atacadista', icone: '📦', desc: 'Excelente para compras de volume: peito de frango em bandejas grandes. Preço por kg muito competitivo. Ideal para o consumo semanal.' },
+      { nome: 'Peixaria / Mercado Municipal', icone: '🐟', desc: 'Para salmão de qualidade (poke): busque peixarias de confiança ou o Mercado Municipal de SP. Para salmão na região: peça "corte para sashimi" em peixarias especializadas na Liberdade.' }
+    ]
+  },
+  {
+    categoria: '🛒 Mercado / Supermercado (itens gerais)',
+    icone: '🛒',
+    locais: [
+      { nome: 'Assaí Atacadista', icone: '📦', desc: 'Campeão em custo-benefício para: arroz, feijão, óleo, azeite, massa, enlatados, produtos de limpeza, papel higiênico. Compras mensais rendem economias de 20–40%. Unidade Jabaquara é a mais próxima de Congonhas.' },
+      { nome: 'Dia / Atacadão', icone: '🏷️', desc: 'Alternativas ao Assaí para itens de despensa. Atacadão tem preços similares ao Assaí. Dia tem boas ofertas semanais para itens específicos.' },
+      { nome: 'Pão de Açúcar / Extra', icone: '🏪', desc: 'Para compras rápidas ou itens específicos de qualidade. Mais caro em geral, mas conveniente na região. Pão de Açúcar da Vila Mariana tem boa seção de frios e importados.' }
+    ]
+  },
+  {
+    categoria: '🧀 Laticínios e Frios',
+    icone: '🧀',
+    locais: [
+      { nome: 'Supermercados (seção de frios)', icone: '🏪', desc: 'Queijo minas, requeijão, iogurte, cream cheese — supermercados geralmente têm as melhores ofertas em laticínios. Fique de olho em promoções de terça/quarta (dia do hortifruti em muitos mercados inclui frios).' },
+      { nome: 'Assaí', icone: '📦', desc: 'Ovos em bandejas grandes: preço por unidade muito menor. Leite UHT em caixa: muito mais barato por unidade. Ideal para estoque mensal.' },
+      { nome: 'Empório / Loja de queijos', icone: '🧀', desc: 'Para parmesão de qualidade e queijos especiais. Na região da Vila Mariana há boas opções de empórios.' }
+    ]
+  },
+  {
+    categoria: '💊 Suplementos e Farmácia',
+    icone: '💊',
+    locais: [
+      { nome: 'Farmácias (Drogasil, Droga Raia)', icone: '💊', desc: 'Finasterida e Minoxidil: compare preços entre Drogasil e Droga Raia — costumam ter preços diferentes para o mesmo medicamento. Use apps das farmácias para cupons e desconto.' },
+      { nome: 'Growth Suplementos / Lojas online', icone: '💪', desc: 'Whey protein e creatina: lojas online costumam ter preços 20–30% menores que lojas físicas. Growth, Max Titanium e Integral Médica são boas marcas com custo-benefício. Frete geralmente grátis acima de R$99.' },
+      { nome: 'Multivitamínico', icone: '💊', desc: 'Farmácias ou Amazon. Compare preço por cápsula, não por caixa. Lavitan, Centrum e DUX são opções comuns. Compre embalagens maiores (90+ cáps) para melhor preço por unidade.' }
+    ]
+  },
+  {
+    categoria: '🧹 Produtos de Limpeza',
+    icone: '🧹',
+    locais: [
+      { nome: 'Assaí Atacadista', icone: '📦', desc: 'Disparado o mais barato para: detergente, desinfetante, água sanitária, sabão em pó, amaciante, papel higiênico, sacos de lixo. Compre em volume mensal — economia de 30–50% vs. supermercado.' },
+      { nome: 'Atacadão / Makro', icone: '🏷️', desc: 'Alternativa ao Assaí, preços similares. Útil se o Assaí estiver longe ou sem estoque. Makro costuma ter boa variedade de produtos profissionais de limpeza.' },
+      { nome: 'Lojas de 1,99 / Utilidades', icone: '🏠', desc: 'Para utensílios: esponjas, panos, vassouras, baldes. Preço muito menor que supermercado. Na região de Congonhas há várias opções na Rua Domingos de Morais.' }
+    ]
+  }
+];
+
+function initAlimentar() {
+  renderReceitas();
+  renderArmazenamento();
+  renderOndeComprar();
+}
+
+// --- Receitas ---
+let currentRecipe = null;
+function renderReceitas() {
+  const grid = document.getElementById('receitasGrid');
+  const detail = document.getElementById('receitaDetail');
+  if (currentRecipe !== null) {
+    grid.style.display = 'none';
+    detail.classList.add('active');
+    renderReceitaDetail(currentRecipe);
+    return;
+  }
+  grid.style.display = 'grid';
+  detail.classList.remove('active');
+  detail.innerHTML = '';
+  grid.innerHTML = RECEITAS.map((r, i) => `
+    <div class="recipe-card" onclick="openReceita(${i})">
+      <div class="recipe-card-header">
+        <h4>${r.nome}</h4>
+        <p>${r.descricao}</p>
+      </div>
+      <div class="recipe-card-body">
+        <div class="recipe-meta">
+          <span>⏱️ ${r.tempo}</span>
+          <span>🍽️ ${r.porcoes} porções</span>
+          <span>📊 ${r.dificuldade}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openReceita(idx) {
+  currentRecipe = idx;
+  renderReceitas();
+}
+
+function closeReceita() {
+  currentRecipe = null;
+  renderReceitas();
+}
+
+function renderReceitaDetail(idx) {
+  const r = RECEITAS[idx];
+  const detail = document.getElementById('receitaDetail');
+  let html = `
+    <button class="recipe-back" onclick="closeReceita()">← Voltar para receitas</button>
+    <div class="card">
+      <h3 style="font-size:20px;font-weight:700;margin-bottom:4px;">${r.nome}</h3>
+      <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">${r.descricao}</p>
+      <div style="display:flex;gap:20px;font-size:14px;color:var(--text-muted);margin-bottom:20px;">
+        <span>⏱️ ${r.tempo}</span><span>🍽️ ${r.porcoes} porções</span><span>📊 ${r.dificuldade}</span>
+      </div>
+    </div>
+
+    <div class="recipe-section">
+      <h4>📝 Ingredientes</h4>
+      <ul class="ingredient-list">
+        ${r.ingredientes.map(ing => `<li><span class="qty">${ing.qty}</span> ${ing.item}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="recipe-section">
+      <h4>💡 Dicas para escolher os ingredientes</h4>
+      ${r.dicasIngredientes.map(d => `<div class="recipe-tip" style="margin-bottom:8px;">${d}</div>`).join('')}
+    </div>
+
+    <div class="recipe-section">
+      <h4>👨‍🍳 Preparo — Cronograma passo a passo</h4>
+      ${r.etapas.map((e, i) => `
+        <div class="recipe-step">
+          <div class="recipe-step-num">${i+1}</div>
+          <div class="recipe-step-content">
+            <strong>${e.titulo}</strong> <span style="color:var(--text-muted);font-size:12px;">~${e.tempo}</span>
+            <p style="margin-top:6px;">${e.instrucoes}</p>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  detail.innerHTML = html;
+}
+
+// --- Armazenamento ---
+function renderArmazenamento() {
+  for (const [cat, items] of Object.entries(STORAGE_DATA)) {
+    const container = document.getElementById('storage' + cat.charAt(0).toUpperCase() + cat.slice(1));
+    if (!container) continue;
+    container.innerHTML = items.map(item => `
+      <div class="storage-item">
+        <h5>${item.nome}</h5>
+        <p>${item.dica}</p>
+      </div>
+    `).join('');
+  }
+}
+
+// --- Onde Comprar ---
+function renderOndeComprar() {
+  const container = document.getElementById('ondeComprarContent');
+  container.innerHTML = ONDE_COMPRAR.map((cat, i) => `
+    <div class="buy-category ${i === 0 ? 'open' : ''}" id="buycat${i}">
+      <div class="buy-category-header" onclick="toggleBuyCategory(${i})">
+        <span>${cat.categoria}</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="buy-category-body">
+        ${cat.locais.map(l => `
+          <div class="buy-place">
+            <div class="buy-place-icon">${l.icone}</div>
+            <div class="buy-place-info">
+              <h5>${l.nome}</h5>
+              <p>${l.desc}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleBuyCategory(idx) {
+  document.getElementById('buycat' + idx).classList.toggle('open');
+}
+
+function switchAlimentarTab(tab) {
+  document.querySelectorAll('#alimentarView .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#alimentarView .tab-content').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const tabMap = { receitas: 'alimentarReceitas', armazenamento: 'alimentarArmazenamento', ondecomprar: 'alimentarOndecomprar' };
+  document.getElementById(tabMap[tab]).classList.add('active');
+  if (tab === 'receitas') { currentRecipe = null; renderReceitas(); }
+}
+
+// ===== LIMPEZA MODULE =====
+const LIMPEZA_AMBIENTES = [
+  {
+    titulo: '🏠 Pisos — Por tipo de piso',
+    itens: [
+      { titulo: 'Piso cerâmico / porcelanato', produto: 'Detergente neutro ou limpador multiuso', passos: 'Varra ou aspire para remover poeira e sujeira solta. Em um balde, dilua 1 tampa de detergente neutro em 5 litros de água morna. Passe o pano úmido (nunca encharcado) no sentido do rejunte. Para rejunte encardido: aplique pasta de bicarbonato de sódio + água com escova de dentes velha, deixe agir 10 min, enxágue. Seque com pano limpo para evitar marcas.' },
+      { titulo: 'Piso laminado / madeira', produto: 'Pano levemente úmido + vinagre branco', passos: 'Aspire com escova macia (nunca vassoura de palha — risca). Misture 1 xícara de vinagre branco em 4 litros de água. Umedeça o pano, torça BEM até ficar quase seco. Passe no sentido dos veios da madeira. Nunca use água em excesso — infiltra e incha. Nunca use cera líquida comum — deixa escorregadio. Seque imediatamente com pano seco.' },
+      { titulo: 'Piso vinílico', produto: 'Detergente neutro diluído', passos: 'Varra ou aspire. Dilua 1 tampa de detergente neutro em 5 litros de água. Passe pano úmido, bem torcido. Evite produtos com cloro ou solvente — danificam o material. Seque com pano limpo.' },
+      { titulo: 'Piso de pedra (granito, mármore)', produto: 'Detergente neutro (NUNCA ácidos)', passos: 'Varra ou aspire. Use apenas detergente neutro diluído em água. NUNCA use vinagre, limão ou produtos ácidos — corroem a pedra. Para manchas: aplique pasta de bicarbonato + água por 15 min. Seque com pano macio.' }
+    ]
+  },
+  {
+    titulo: '🍳 Cozinha',
+    itens: [
+      { titulo: 'Pia e bancada', produto: 'Detergente neutro + esponja macia', passos: 'Limpe diariamente após uso. Aplique detergente na esponja macia (lado amarelo) e esfregue toda a superfície. Para inox: passe pano com vinagre branco no sentido do escovado, depois seque. Para manchas difíceis: pasta de bicarbonato + limão, deixe 5 min. Enxágue e seque. Nunca use palha de aço em inox — risca permanentemente.' },
+      { titulo: 'Fogão — trempes e queimadores', produto: 'Desengordurante + bicarbonato', passos: '1) Retire trempes e queimadores. 2) Mergulhe em água quente + desengordurante por 20 min. 3) Esfregue com esponja (lado verde para trempes, amarelo para queimadores). 4) Para gordura pesada: pasta de bicarbonato + detergente, deixe 30 min. 5) Enxágue e seque completamente (umidade nos queimadores dificulta acender). 6) Superfície do fogão: borrife desengordurante, espere 5 min, passe pano úmido. Frequência ideal: limpeza leve diária, completa semanal.' },
+      { titulo: 'Fogão — vidro do forno', produto: 'Bicarbonato + vinagre', passos: 'Faça pasta grossa de bicarbonato + água. Espalhe no vidro interno, evitando as borrachas. Deixe agir 2–4 horas (ou durante a noite). Borrife vinagre por cima — vai espumar. Limpe com pano úmido. Repita se necessário. Frequência: mensal ou quando estiver encardido.' },
+      { titulo: 'Louças em geral', produto: 'Detergente neutro + esponja', passos: 'Remova restos de comida com guardanapo antes de lavar. Molhe a louça, aplique detergente na esponja. Lave nesta ordem: copos e vidros primeiro (menos gordurosos), depois talheres, pratos e por último panelas. Para panelas com comida grudada: coloque água + detergente no fogo baixo por 5 min, depois lave normalmente. Seque ou coloque no escorredor. Nunca empilhe louça molhada — cria mofo.' }
+    ]
+  },
+  {
+    titulo: '🚿 Banheiro',
+    itens: [
+      { titulo: 'Vaso sanitário', produto: 'Desinfetante + cloro + escova própria', passos: '1) Aplique desinfetante ou cloro gel dentro do vaso, inclusive sob a borda. 2) Deixe agir 10 min. 3) Esfregue com a escova própria do vaso. 4) Dê descarga. 5) Parte externa: borrife desinfetante e passe pano. 6) Limpe o assento e tampa com desinfetante + pano úmido. 7) Não esqueça a base e a parte de trás do vaso. Frequência: limpeza rápida 2x por semana, completa semanal.' },
+      { titulo: 'Box / vidro do box', produto: 'Vinagre branco + detergente', passos: 'Para manchas de água/calcário: borrife vinagre branco puro no vidro, espere 10 min, esfregue com esponja macia. Enxágue. Para o rejunte do piso: escova de dentes velha + pasta de cloro gel, deixe 15 min, enxágue. Para o ralo: retire a tampa, remova cabelos e resíduos, jogue água fervente + bicarbonato. Frequência: vidro 2x por semana, rejunte quinzenal.' },
+      { titulo: 'Pia do banheiro', produto: 'Detergente neutro + multiuso', passos: 'Limpe diariamente com detergente e esponja macia. Para torneira: pano com vinagre branco remove manchas de água. Para o ralo: uma vez por semana, despeje bicarbonato + vinagre, espere 15 min, jogue água quente.' },
+      { titulo: 'Espelho', produto: 'Limpa-vidros ou vinagre + água', passos: 'Borrife limpa-vidros ou mistura 50/50 de vinagre + água. Passe papel toalha ou pano de microfibra em movimentos circulares, depois finalize em linhas retas de cima para baixo. Faça em dia sem sol direto no espelho (seca rápido e marca).' }
+    ]
+  },
+  {
+    titulo: '🛏️ Quartos',
+    itens: [
+      { titulo: 'Colchão', produto: 'Bicarbonato de sódio + aspirador', passos: '1) Tire toda a roupa de cama. 2) Aspire toda a superfície do colchão. 3) Polvilhe bicarbonato de sódio generosamente sobre toda a superfície. 4) Deixe agir por 30 min a 2 horas. 5) Aspire novamente para remover todo o bicarbonato. 6) Para manchas: pasta de bicarbonato + água oxigenada + detergente, aplique, deixe secar, aspire. Frequência: a cada 3 meses. Vire o colchão a cada 6 meses.' },
+      { titulo: 'Poeira dos móveis', produto: 'Pano de microfibra levemente úmido', passos: 'Use pano de microfibra levemente úmido (nunca espanador — só espalha). Passe em uma direção, não em vai-e-vem. Comece de cima para baixo: prateleiras altas primeiro, depois mesas, depois partes baixas. Para cantos difíceis: use pincel de maquiagem velho ou cotonete. Frequência: 2x por semana.' },
+      { titulo: 'Cortinas', produto: 'Aspirador ou lavagem delicada', passos: 'Aspire com bocal de estofados mensalmente para remover poeira. A cada 3–6 meses: lave conforme o tecido (ver aba Lavanderia). Cortinas de voil: máquina no modo delicado. Cortinas blackout: verifique a etiqueta, muitas são apenas pano úmido.' }
+    ]
+  },
+  {
+    titulo: '🪑 Sala de Estar',
+    itens: [
+      { titulo: 'Sofá de tecido', produto: 'Aspirador + bicarbonato', passos: 'Aspire semanalmente com bocal de estofados, inclusive entre as almofadas. Mensalmente: polvilhe bicarbonato, deixe 30 min, aspire. Para manchas: detergente neutro diluído em água, aplique com pano (nunca esfregue forte — espalha). Seque com secador em temperatura fria.' },
+      { titulo: 'Sofá de couro/courino', produto: 'Pano úmido + hidratante para couro', passos: 'Passe pano levemente úmido semanalmente. Nunca use álcool, cloro ou produtos abrasivos. A cada 3 meses: aplique hidratante específico para couro. Se descascar, o dano é irreversível — mantenha longe do sol direto.' },
+      { titulo: 'TV e eletrônicos', produto: 'Pano de microfibra SECO', passos: 'Desligue e desconecte antes. Passe pano de microfibra SECO na tela — nunca úmido, nunca limpa-vidros, nunca álcool direto na tela. Para a parte de trás e cabos: pano levemente úmido. Frequência: semanal.' }
+    ]
+  }
+];
+
+const LIMPEZA_ELETRO = [
+  { titulo: '🌀 Microondas', produto: 'Limão ou vinagre + água', passos: '1) Coloque uma tigela com água + suco de 1 limão (ou 2 colheres de vinagre) dentro do microondas. 2) Ligue por 5 minutos em potência alta. 3) Deixe fechado por mais 3 minutos — o vapor amolece a sujeira. 4) Abra e passe pano úmido em toda a superfície interna. A gordura sai facilmente. 5) Prato giratório: lave na pia com detergente normalmente. 6) Parte externa: pano úmido com detergente neutro. Frequência: semanal.' },
+  { titulo: '❄️ Geladeira', produto: 'Bicarbonato + pano úmido', passos: '1) Retire todos os alimentos e prateleiras. 2) Descarte alimentos vencidos ou com aparência estranha. 3) Lave prateleiras e gavetas na pia com detergente neutro. 4) Interno: pano com solução de bicarbonato + água (2 colheres de sopa por litro). 5) Borrachas de vedação: escova de dentes com detergente — restos ali causam mofo. 6) Seque tudo antes de recolocar. 7) Para mau cheiro: deixe um potinho aberto com bicarbonato dentro. Troque mensalmente. Frequência: limpeza completa mensal.' },
+  { titulo: '🫧 Máquina de lavar', produto: 'Vinagre + bicarbonato', passos: '1) Rode um ciclo vazio com água quente + 2 xícaras de vinagre branco. 2) Depois, rode outro ciclo vazio com 1/2 xícara de bicarbonato. 3) Limpe a borracha da porta (frontal) com pano + vinagre — acumula mofo. 4) Gaveta de sabão: retire, esfregue com escova + detergente. 5) Após cada lavagem: deixe a porta aberta para secar e evitar mofo. Frequência: limpeza completa mensal.' },
+  { titulo: '🍽️ Lava-louças', produto: 'Vinagre + bicarbonato', passos: '1) Remova e limpe o filtro com escova + detergente. 2) Limpe as borrachas da porta com pano úmido. 3) Coloque 1 xícara de vinagre branco em um copo no rack superior. 4) Rode ciclo quente vazio. 5) Depois, polvilhe bicarbonato no fundo e rode outro ciclo curto quente. Frequência: mensal.' },
+  { titulo: '🌬️ Ar-condicionado', produto: 'Água + detergente neutro', passos: '1) Desligue e desconecte. 2) Abra o painel frontal. 3) Retire os filtros. 4) Lave os filtros em água corrente com detergente neutro e escova macia. 5) Deixe secar na sombra completamente. 6) Passe pano úmido na parte interna acessível. 7) Recoloque os filtros e feche. Frequência: a cada 3 meses (ou mensal em épocas de uso intenso). Limpeza profissional: anual.' },
+  { titulo: '🔥 Airfryer', produto: 'Detergente + esponja macia', passos: '1) Espere esfriar completamente. 2) Retire o cesto e a bandeja. 3) Coloque de molho em água quente + detergente por 15 min. 4) Esfregue com esponja macia (NUNCA palha de aço — remove antiadere). 5) Para gordura grudada: pasta de bicarbonato, deixe 10 min. 6) Parte interna do aparelho: pano úmido (nunca submerja). 7) A resistência (parte de cima): pano úmido quando fria. Frequência: após cada uso (cesto) + limpeza completa semanal.' },
+  { titulo: '☕ Cafeteira', produto: 'Vinagre branco + água', passos: '1) Encha o reservatório com metade vinagre e metade água. 2) Ligue e deixe passar metade do líquido. 3) Desligue e espere 30 min. 4) Ligue novamente e passe o restante. 5) Rode 2 ciclos apenas com água limpa para enxaguar. 6) Jarra e filtro: lave com detergente normalmente. Frequência: descalcificação mensal.' },
+  { titulo: '🧹 Aspirador de pó', produto: 'Água + detergente', passos: '1) Esvazie o coletor de pó após cada uso. 2) Limpe o filtro (lave com água se for lavável) mensalmente. 3) Verifique se não há fios, cabelos ou objetos enroscados na escova. 4) Passe pano úmido no exterior. 5) Guarde em local seco. Frequência: coletor a cada uso, filtro mensal, completa trimestral.' }
+];
+
+const LIMPEZA_LAVANDERIA = [
+  { nome: '👕 Roupas brancas', dica: 'Lave separadamente das coloridas — sempre. Água fria ou morna (quente amarela com o tempo). Use sabão em pó/líquido para roupas brancas. Para clarear: adicione 1/2 xícara de bicarbonato junto com o sabão. Evite secar ao sol direto por tempo prolongado — amarela. Para manchas: aplique água oxigenada 10 volumes na mancha antes de lavar.' },
+  { nome: '👔 Roupas escuras/pretas', dica: 'Lave do avesso para preservar a cor. Água fria sempre (quente desbota). Use sabão líquido (em pó deixa resíduos brancos). Não use amaciante em excesso — opacifica. Seque à sombra — sol direto desbota preto rapidamente.' },
+  { nome: '🌈 Roupas coloridas', dica: 'Separe por tons (claros e escuros). Primeira lavagem de roupa nova: lave separada — pode soltar tinta. Água fria. Do avesso para preservar estampas. Amaciante com moderação.' },
+  { nome: '👖 Jeans', dica: 'Lave do avesso, água fria, ciclo delicado. Não lave toda vez que usar — a cada 3–5 usos (a menos que esteja sujo). Não torça para secar: pendure dobrado ao meio no varal. Primeira lavagem: sozinho com 1 xícara de vinagre para fixar a cor.' },
+  { nome: '🏋️ Roupas de academia/dry-fit', dica: 'Lave após cada uso (suor acumula bactérias). Não use amaciante — entope os poros do tecido e ele perde a capacidade de respirar. Sabão líquido, água fria, ciclo rápido. Seque à sombra — nunca na secadora (danifica o elastano).' },
+  { nome: '🛏️ Lençóis e fronhas', dica: 'Lave semanalmente. Água morna para brancas, fria para coloridas. Ciclo normal. Use amaciante com moderação. Seque ao sol (sol mata ácaros). Passe ferro quente em lençóis brancos para acabamento de hotel.' },
+  { nome: '🛁 Toalhas de banho', dica: 'Lave a cada 3 usos. Água quente para toalhas brancas (mata bactérias), morna para coloridas. NÃO use amaciante — reduz absorção. Substitua amaciante por 1/2 xícara de vinagre branco (amacia sem impermeabilizar). Seque ao sol. Substitua toalhas a cada 1–2 anos.' },
+  { nome: '🧣 Cobertores e edredons', dica: 'Lave a cada 2–3 meses (ou ao trocar de estação). Verifique se cabe na sua máquina — cobertores grandes devem ir na lavanderia. Água fria, ciclo delicado, pouco sabão. Seque completamente ao sol — umidade causa mofo. Guarde em saco TNT (nunca plástico — abafa e cria mofo).' },
+  { nome: '🧦 Meias e roupas íntimas', dica: 'Lave após cada uso. Meias: do avesso, dentro de saco de lavagem para não perder pares. Roupas íntimas: saco de lavagem, ciclo delicado. Água fria/morna. Seque à sombra (sol direto em elásticos = deterioração mais rápida).' },
+  { nome: '🧥 Casacos e blazers', dica: 'Siga a etiqueta. Muitos são "dry clean only". Para os laváveis em casa: água fria, ciclo delicado, saco de lavagem. Nunca torça. Seque em cabide. Se puder, prefira lavagem a seco para peças de qualidade.' }
+];
+
+function initLimpeza() { renderLimpezaAmbientes(); renderLimpezaEletro(); renderLimpezaLavanderia(); }
+
+function renderLimpezaAmbientes() {
+  const container = document.getElementById('limpezaAmbientes');
+  container.innerHTML = LIMPEZA_AMBIENTES.map((section, si) => `
+    <div class="card">
+      <div class="card-title">${section.titulo}</div>
+      ${section.itens.map((item, ii) => `
+        <div class="limpeza-accordion" id="la${si}_${ii}">
+          <div class="limpeza-accordion-header" onclick="document.getElementById('la${si}_${ii}').classList.toggle('open')">
+            <span>${item.titulo}</span>
+            <span class="la-arrow">▼</span>
+          </div>
+          <div class="limpeza-accordion-body">
+            ${item.passos.split('. ').filter(s=>s.trim()).map((step, idx) => `
+              <div class="limpeza-step">
+                <div class="limpeza-step-num">${idx+1}</div>
+                <div class="limpeza-step-content">
+                  <p>${step.trim().endsWith('.') ? step.trim() : step.trim() + '.'}</p>
+                </div>
+              </div>
+            `).join('')}
+            <div style="padding:12px 20px;">
+              <span class="limpeza-product">🧴 ${item.produto}</span>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderLimpezaEletro() {
+  const container = document.getElementById('limpezaEletro');
+  container.innerHTML = `<div class="card">
+    <div class="card-title"><span class="icon">⚡</span> Eletrodomésticos — Guia de Limpeza</div>
+    ${LIMPEZA_ELETRO.map((item, i) => `
+      <div class="limpeza-accordion" id="le${i}">
+        <div class="limpeza-accordion-header" onclick="document.getElementById('le${i}').classList.toggle('open')">
+          <span>${item.titulo}</span>
+          <span class="la-arrow">▼</span>
+        </div>
+        <div class="limpeza-accordion-body">
+          ${item.passos.split(/(?=\d+\))/).filter(s=>s.trim()).map((step, idx) => `
+            <div class="limpeza-step">
+              <div class="limpeza-step-num">${idx+1}</div>
+              <div class="limpeza-step-content"><p>${step.replace(/^\d+\)\s*/, '').trim()}</p></div>
+            </div>
+          `).join('')}
+          <div style="padding:12px 20px;">
+            <span class="limpeza-product">🧴 ${item.produto}</span>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function renderLimpezaLavanderia() {
+  const container = document.getElementById('limpezaLavanderia');
+  container.innerHTML = `<div class="card">
+    <div class="card-title"><span class="icon">👕</span> Guia de Lavagem por Tipo de Roupa</div>
+    <div class="laundry-grid">
+      ${LIMPEZA_LAVANDERIA.map(item => `
+        <div class="laundry-item">
+          <h5>${item.nome}</h5>
+          <p>${item.dica}</p>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function switchLimpezaTab(tab) {
+  document.querySelectorAll('#limpezaView .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#limpezaView .tab-content').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const map = { ambientes: 'limpezaAmbientes', eletro: 'limpezaEletro', lavanderia: 'limpezaLavanderia' };
+  document.getElementById(map[tab]).classList.add('active');
+}
+
+// ===== DICAS GERAIS MODULE =====
+const CHECKLISTS = [
+  {
+    id: 'sair',
+    titulo: 'Antes de sair de casa',
+    icone: '🚪',
+    descricao: 'Checklist rápido para o dia a dia',
+    items: [
+      { text: 'Verificar se o fogão está desligado', detail: 'Cheque todas as bocas e o forno' },
+      { text: 'Fechar todas as janelas', detail: 'Especialmente em dias de chuva' },
+      { text: 'Desligar luzes dos cômodos', detail: 'Banheiro, quarto, cozinha, sala' },
+      { text: 'Verificar se torneiras estão fechadas', detail: 'Incluindo a do tanque/lavanderia' },
+      { text: 'Trancar a porta ao sair', detail: 'Dar duas voltas na fechadura' },
+      { text: 'Levar chaves, carteira, celular', detail: 'O trio essencial' },
+      { text: 'Desligar ar-condicionado', detail: 'Evita desperdício de energia' },
+      { text: 'Verificar se a airfryer/cafeteira estão desligadas', detail: 'Risco de incêndio se esquecido ligado' }
+    ]
+  },
+  {
+    id: 'viajar',
+    titulo: 'Antes de viajar',
+    icone: '✈️',
+    descricao: 'Para viagens de 2+ dias',
+    items: [
+      { text: 'FECHAR O REGISTRO DO GÁS', detail: 'O mais importante! Gire o registro do botijão no sentido horário até travar. Se for gás encanado, feche o registro geral.' },
+      { text: 'Desligar disjuntor geral (se viagem longa)', detail: 'Desliga tudo de uma vez. Mantenha apenas a geladeira ligada (disjuntor próprio) se tiver alimentos.' },
+      { text: 'Esvaziar e limpar lixeiras', detail: 'Lixo parado atrai insetos e cria mau cheiro — especialmente o orgânico' },
+      { text: 'Verificar geladeira — descartar perecíveis', detail: 'Se viagem for longa (7+ dias), consuma ou descarte o que vai vencer. Congele o que puder.' },
+      { text: 'Fechar TODAS as janelas e cortinas', detail: 'Janelas por segurança e para evitar chuva. Cortinas para proteger móveis do sol.' },
+      { text: 'Desconectar aparelhos da tomada', detail: 'TV, microondas, airfryer, cafeteira, carregadores. Economiza energia e protege de raios/surtos.' },
+      { text: 'Verificar se torneiras estão bem fechadas', detail: 'Um gotejamento constante desperdiça litros em poucos dias' },
+      { text: 'Retirar roupas do varal', detail: 'Chuva + sol prolongado danificam as roupas' },
+      { text: 'Avisar alguém de confiança sobre a viagem', detail: 'Vizinho, porteiro ou familiar. Deixar contato para emergências.' },
+      { text: 'Trancar portas e verificar fechaduras', detail: 'Porta principal, porta dos fundos, varanda, janelas de fácil acesso' },
+      { text: 'Programar luzes (se possível)', detail: 'Luzes com timer simulam presença. Caso não tenha, peça a alguém para acender ocasionalmente.' },
+      { text: 'Verificar se tem contas vencendo durante a viagem', detail: 'Agendar pagamentos ou pagar antecipadamente' }
+    ]
+  },
+  {
+    id: 'mensal',
+    titulo: 'Manutenção mensal da casa',
+    icone: '🔧',
+    descricao: 'Faça uma vez por mês para manter tudo em ordem',
+    items: [
+      { text: 'Limpar filtro do ar-condicionado', detail: 'Filtro sujo aumenta consumo de energia e piora a qualidade do ar' },
+      { text: 'Verificar validade do extintor de incêndio', detail: 'Se tiver, verifique o ponteiro no manômetro — deve estar na faixa verde' },
+      { text: 'Verificar se há vazamentos', detail: 'Olhe embaixo das pias (cozinha e banheiro), no vaso sanitário e nas conexões da máquina de lavar. Manchas de umidade na parede são sinal de alerta.' },
+      { text: 'Testar detectores de fumaça (se houver)', detail: 'Pressione o botão de teste. Troque a bateria anualmente.' },
+      { text: 'Limpar ralos e sifões', detail: 'Remova cabelos e resíduos dos ralos. Despeje bicarbonato + vinagre para desobstruir.' },
+      { text: 'Verificar lâmpadas queimadas', detail: 'Troque imediatamente — especialmente áreas de passagem e escadas' },
+      { text: 'Limpar a máquina de lavar (ciclo vazio)', detail: 'Vinagre + bicarbonato (ver guia na aba Limpeza)' },
+      { text: 'Limpar geladeira por completo', detail: 'Descarte vencidos, lave prateleiras, troque bicarbonato de odor' },
+      { text: 'Verificar se tomadas e interruptores estão firmes', detail: 'Tomadas soltas ou que esquentam indicam problema elétrico — chame eletricista' },
+      { text: 'Organizar despensa — verificar validades', detail: 'Coloque itens mais próximos do vencimento na frente (sistema FIFO: primeiro a entrar, primeiro a sair)' }
+    ]
+  },
+  {
+    id: 'semestral',
+    titulo: 'Manutenção semestral',
+    icone: '📅',
+    descricao: 'A cada 6 meses para prevenção',
+    items: [
+      { text: 'Limpeza profissional do ar-condicionado', detail: 'Contrate um técnico para limpeza completa (evaporador, serpentina, dreno). Custo médio R$150–250.' },
+      { text: 'Verificar borrachas da geladeira', detail: 'Teste: feche a porta com uma folha de papel. Se puxar fácil, a borracha precisa trocar. Borracha ruim = geladeira gasta mais energia.' },
+      { text: 'Desentupir ralos preventivamente', detail: 'Mesmo sem entupimento aparente. Jogue água fervente + soda cáustica (cuidado!) nos ralos da cozinha.' },
+      { text: 'Verificar fiação e tomadas', detail: 'Procure fios descascados, tomadas escurecidas ou que aquecem. Chame eletricista se encontrar.' },
+      { text: 'Virar o colchão', detail: 'Alterne entre cabeça/pé e frente/verso para desgaste uniforme' },
+      { text: 'Descalcificar chuveiro', detail: 'Mergulhe o crivo em vinagre por 2 horas para remover calcário dos furinhos' },
+      { text: 'Limpar calhas e ralos externos (se casa)', detail: 'Folhas e sujeira entopem e causam infiltração' }
+    ]
+  }
+];
+
+function initDicas() {
+  const container = document.getElementById('dicasContent');
+  // Load checked state from localStorage
+  const checkedState = JSON.parse(localStorage.getItem('lifehub_checklists') || '{}');
+
+  container.innerHTML = CHECKLISTS.map(cl => {
+    const checked = checkedState[cl.id] || [];
+    const total = cl.items.length;
+    const done = checked.length;
+    const pct = total > 0 ? Math.round((done/total)*100) : 0;
+    return `
+    <div class="checklist-card">
+      <div class="checklist-header">
+        <div class="ch-icon">${cl.icone}</div>
+        <div style="flex:1;">
+          <h4>${cl.titulo}</h4>
+          <p>${cl.descricao}</p>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:20px;font-weight:700;color:var(--dicas);">${done}/${total}</span>
+          <button class="btn btn-sm btn-secondary" onclick="resetChecklist('${cl.id}')" style="margin-left:8px;font-size:11px;">Resetar</button>
+        </div>
+      </div>
+      <div class="checklist-progress"><div class="checklist-progress-bar" style="width:${pct}%"></div></div>
+      <div class="checklist-items">
+        ${cl.items.map((item, i) => {
+          const isChecked = checked.includes(i);
+          return `
+          <div class="checklist-item ${isChecked ? 'checked' : ''}" onclick="toggleChecklistItem('${cl.id}', ${i})">
+            <div class="ch-box">${isChecked ? '✓' : ''}</div>
+            <div>
+              <div class="ch-text">${item.text}</div>
+              <div class="ch-detail">${item.detail}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleChecklistItem(listId, itemIdx) {
+  const state = JSON.parse(localStorage.getItem('lifehub_checklists') || '{}');
+  if (!state[listId]) state[listId] = [];
+  const idx = state[listId].indexOf(itemIdx);
+  if (idx >= 0) state[listId].splice(idx, 1);
+  else state[listId].push(itemIdx);
+  localStorage.setItem('lifehub_checklists', JSON.stringify(state));
+  initDicas();
+}
+
+function resetChecklist(listId) {
+  if (!confirm('Resetar todos os itens desta checklist?')) return;
+  const state = JSON.parse(localStorage.getItem('lifehub_checklists') || '{}');
+  state[listId] = [];
+  localStorage.setItem('lifehub_checklists', JSON.stringify(state));
+  initDicas();
+  showToast('Checklist resetada');
+}
+
+// ===== FINANÇAS MODULE =====
+const DEFAULT_SHOPPING = [
+  { cat: '🥩 Proteínas', items: [
+    { nome: 'Peito de frango (~1,6 kg/semana)', qty: '230g x 7', bought: false },
+    { nome: 'Ovos (21 ovos/semana)', qty: '2 dúzias', bought: false },
+    { nome: 'Atum enlatado ao natural', qty: '3 latas', bought: false }
+  ]},
+  { cat: '🍚 Carboidratos e Grãos', items: [
+    { nome: 'Arroz branco', qty: '2 kg', bought: false },
+    { nome: 'Feijão', qty: '1 kg', bought: false },
+    { nome: 'Pão integral', qty: '2 pacotes', bought: false },
+    { nome: 'Aveia/farelo de aveia', qty: '500 g', bought: false },
+    { nome: 'Granola', qty: '300 g', bought: false }
+  ]},
+  { cat: '🧀 Laticínios', items: [
+    { nome: 'Queijo minas frescal', qty: '250 g', bought: false },
+    { nome: 'Requeijão light', qty: '1 unidade', bought: false },
+    { nome: 'Iogurte desnatado', qty: '4 potes', bought: false }
+  ]},
+  { cat: '🥬 Hortifruti', items: [
+    { nome: 'Banana', qty: '1 cacho', bought: false },
+    { nome: 'Legumes variados', qty: 'Semanal', bought: false },
+    { nome: 'Verduras (alface, brócolis, etc)', qty: 'Semanal', bought: false }
+  ]},
+  { cat: '🫒 Condimentos e Básicos', items: [
+    { nome: 'Azeite extra virgem', qty: '500 ml', bought: false },
+    { nome: 'Sal', qty: 'Verificar estoque', bought: false },
+    { nome: 'Pimenta do reino', qty: 'Verificar estoque', bought: false }
+  ]},
+  { cat: '💊 Suplementos', items: [
+    { nome: 'Creatina', qty: '300 g', bought: false },
+    { nome: 'Whey Protein', qty: '900 g', bought: false },
+    { nome: 'Multivitamínico', qty: '1 pote', bought: false }
+  ]},
+  { cat: '🧹 Limpeza', items: [
+    { nome: 'Detergente neutro', qty: '2 unidades', bought: false },
+    { nome: 'Desinfetante', qty: '1 litro', bought: false },
+    { nome: 'Sabão em pó/líquido', qty: '1 unidade', bought: false },
+    { nome: 'Esponja', qty: 'Pacote', bought: false },
+    { nome: 'Saco de lixo', qty: '1 rolo', bought: false },
+    { nome: 'Papel higiênico', qty: 'Pacote', bought: false }
+  ]}
+];
+
+const DICAS_ECONOMIA = [
+  { titulo: '📋 Planeje as compras antes de sair', dica: 'Faça uma lista baseada no que realmente precisa (use a aba Lista de Compras!). Compras por impulso aumentam o gasto em 20–40%. Vá ao mercado alimentado — fome = compras desnecessárias.' },
+  { titulo: '📅 Defina um dia fixo para compras grandes', dica: 'Compras mensais no Assaí/atacadista: escolha um dia no começo do mês. Isso evita múltiplas idas ao supermercado durante o mês, que somam gasolina e compras extras.' },
+  { titulo: '🏷️ Compare preço por kg/litro, não por embalagem', dica: 'Embalagem grande nem sempre é mais barata. Compare o preço por kg que aparece na etiqueta da prateleira. Faça a conta: preço total / peso em kg.' },
+  { titulo: '🥶 Congele em porções', dica: 'Comprar em quantidade no atacado só vale a pena se você congelar corretamente em porções. Sua porção padrão de proteína: 230 g cru. Divida e embale antes de congelar.' },
+  { titulo: '🔄 Use o sistema FIFO na despensa', dica: 'First In, First Out: o que entrou primeiro, usa primeiro. Ao guardar compras novas, coloque atrás dos itens antigos. Isso evita desperdício por vencimento.' },
+  { titulo: '📱 Use apps de cashback e cupons', dica: 'Apps das farmácias (Drogasil, Droga Raia) oferecem descontos frequentes. Apps de supermercado têm ofertas exclusivas. Méliuz e Picpay oferecem cashback em compras.' },
+  { titulo: '🏪 Diversifique onde compra', dica: 'Não compre tudo no mesmo lugar. Use a aba "Onde Comprar" do módulo Alimentar como referência: proteína no açougue, frutas na feira, limpeza no Assaí, suplementos online.' },
+  { titulo: '💡 Economize energia em casa', dica: 'Desligue aparelhos da tomada quando não usar (standby consome). Troque lâmpadas por LED. Use ar-condicionado a 23°C (cada grau a menos = ~7% mais caro). Acumule roupas para lavar: máquina cheia gasta o mesmo que meia carga.' }
+];
+
+function initFinancas() {
+  renderShoppingList();
+  renderDicasEconomia();
+}
+
+function renderShoppingList() {
+  let shopping = JSON.parse(localStorage.getItem('lifehub_shopping') || 'null');
+  if (!shopping) { shopping = JSON.parse(JSON.stringify(DEFAULT_SHOPPING)); localStorage.setItem('lifehub_shopping', JSON.stringify(shopping)); }
+
+  const container = document.getElementById('financasLista');
+  const totalItems = shopping.reduce((a,c) => a + c.items.length, 0);
+  const boughtItems = shopping.reduce((a,c) => a + c.items.filter(i => i.bought).length, 0);
+
+  container.innerHTML = `
+    <div class="card" style="border-left:3px solid var(--financas);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:16px;">${boughtItems}/${totalItems}</strong>
+          <span style="color:var(--text-secondary);font-size:14px;"> itens comprados</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="resetShopping()">Resetar lista</button>
+          <button class="btn btn-sm btn-primary" onclick="openAddItemModal()">+ Adicionar item</button>
+        </div>
+      </div>
+      <div class="checklist-progress" style="margin:12px 0 0 0;"><div class="checklist-progress-bar" style="width:${totalItems?Math.round(boughtItems/totalItems*100):0}%;background:var(--financas);"></div></div>
+    </div>
+    <div class="shopping-list">
+      ${shopping.map((cat, ci) => `
+        <div class="shopping-category">
+          <h4>${cat.cat}</h4>
+          ${cat.items.map((item, ii) => `
+            <div class="shopping-item ${item.bought ? 'bought' : ''}" onclick="toggleShoppingItem(${ci},${ii})">
+              <div class="si-check">${item.bought ? '✓' : ''}</div>
+              <span class="si-name">${item.nome}</span>
+              <span class="si-qty">${item.qty}</span>
+              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeShoppingItem(${ci},${ii})" style="padding:2px 8px;font-size:11px;">✕</button>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleShoppingItem(ci, ii) {
+  const shopping = JSON.parse(localStorage.getItem('lifehub_shopping'));
+  shopping[ci].items[ii].bought = !shopping[ci].items[ii].bought;
+  localStorage.setItem('lifehub_shopping', JSON.stringify(shopping));
+  renderShoppingList();
+}
+
+function removeShoppingItem(ci, ii) {
+  const shopping = JSON.parse(localStorage.getItem('lifehub_shopping'));
+  shopping[ci].items.splice(ii, 1);
+  if (shopping[ci].items.length === 0) shopping.splice(ci, 1);
+  localStorage.setItem('lifehub_shopping', JSON.stringify(shopping));
+  renderShoppingList();
+  showToast('Item removido');
+}
+
+function resetShopping() {
+  if (!confirm('Resetar a lista de compras para o padrão?')) return;
+  localStorage.setItem('lifehub_shopping', JSON.stringify(JSON.parse(JSON.stringify(DEFAULT_SHOPPING))));
+  renderShoppingList();
+  showToast('Lista resetada');
+}
+
+function openAddItemModal() {
+  const shopping = JSON.parse(localStorage.getItem('lifehub_shopping'));
+  const cats = shopping.map((c,i) => `<option value="${i}">${c.cat}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay active';
+  modal.id = 'addItemModal';
+  modal.onclick = function(e) { if(e.target===this) this.remove(); };
+  modal.innerHTML = `<div class="modal">
+    <h3>Adicionar Item</h3>
+    <div class="form-group"><label class="form-label">Categoria</label><select class="form-select" id="newItemCat">${cats}<option value="new">+ Nova categoria</option></select></div>
+    <div class="form-group" id="newCatGroup" style="display:none;"><label class="form-label">Nome da nova categoria</label><input class="form-input" id="newCatName" placeholder="Ex: 🧃 Bebidas"></div>
+    <div class="form-group"><label class="form-label">Nome do item</label><input class="form-input" id="newItemName" placeholder="Ex: Banana"></div>
+    <div class="form-group"><label class="form-label">Quantidade</label><input class="form-input" id="newItemQty" placeholder="Ex: 1 cacho"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="document.getElementById('addItemModal').remove()">Cancelar</button>
+      <button class="btn btn-primary" onclick="addShoppingItem()">Adicionar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('newItemCat').addEventListener('change', function() {
+    document.getElementById('newCatGroup').style.display = this.value === 'new' ? 'block' : 'none';
+  });
+}
+
+function addShoppingItem() {
+  const shopping = JSON.parse(localStorage.getItem('lifehub_shopping'));
+  const catIdx = document.getElementById('newItemCat').value;
+  const nome = document.getElementById('newItemName').value.trim();
+  const qty = document.getElementById('newItemQty').value.trim() || '-';
+  if (!nome) { alert('Preencha o nome do item'); return; }
+  if (catIdx === 'new') {
+    const catName = document.getElementById('newCatName').value.trim();
+    if (!catName) { alert('Preencha o nome da categoria'); return; }
+    shopping.push({ cat: catName, items: [{ nome, qty, bought: false }] });
+  } else {
+    shopping[parseInt(catIdx)].items.push({ nome, qty, bought: false });
+  }
+  localStorage.setItem('lifehub_shopping', JSON.stringify(shopping));
+  document.getElementById('addItemModal').remove();
+  renderShoppingList();
+  showToast('Item adicionado');
+}
+
+function renderDicasEconomia() {
+  const container = document.getElementById('financasDicas');
+  container.innerHTML = `<div class="card">
+    <div class="card-title"><span class="icon">💡</span> Dicas para Economizar</div>
+    ${DICAS_ECONOMIA.map(d => `
+      <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+        <strong style="font-size:14px;">${d.titulo}</strong>
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.6;">${d.dica}</p>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function switchFinancasTab(tab) {
+  document.querySelectorAll('#financasView .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#financasView .tab-content').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById(tab === 'lista' ? 'financasLista' : 'financasDicas').classList.add('active');
+}
+
+// ===== DATA MANAGEMENT =====
+function showDataModal() { openModal('dataModal'); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `lifehub_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Dados exportados com sucesso');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      appData = imported;
+      saveData();
+      showToast('Dados importados com sucesso');
+      closeModal('dataModal');
+      if (currentModule) openModule(currentModule);
+      else { setGreeting(); }
+    } catch(err) {
+      alert('Erro ao importar: arquivo JSON inválido');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function clearAllData() {
+  if (confirm('Tem certeza? Isso removerá TODOS os dados salvos.')) {
+    if (confirm('Esta ação é irreversível. Confirmar?')) {
+      localStorage.removeItem('lifehub_data');
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      showToast('Dados limpos');
+      closeModal('dataModal');
+      goHome(); setGreeting();
+    }
+  }
+}
+
+// ===== UTILITIES =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast success show';
+  setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+});
+
+// ===== INIT =====
+initTheme();
+loadData();
+setGreeting();
+</script>
+</body>
+</html>
